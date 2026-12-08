@@ -1,0 +1,199 @@
+
+import { isValidObjectId } from "mongoose";
+
+import { projectDecisionRepository } from "../repositories/projectDecision.repository.js";
+
+import { AppError } from "../utils/appError.js";
+
+import {
+  DECISION_CATEGORIES,
+  IMPACT_LEVELS,
+} from "../types/projectDecision.types.js";
+import { decisionTransitionPolicy } from "../governance/decisionTransition.policy.js";
+
+import type {
+  CreateProjectDecisionInput,
+  ProjectDecisionFilters,
+  ProjectDecisionPagination,
+} from "../types/projectDecision.types.js";
+
+const validateRequiredString = (
+  value: unknown,
+  field: string
+): string => {
+  if (
+    typeof value !== "string" ||
+    value.trim().length === 0
+  ) {
+    throw new AppError(
+      `${field} is required`,
+      400,
+      "VALIDATION_ERROR"
+    );
+  }
+
+  return value.trim();
+};
+
+export const projectDecisionService = {
+  async createDecision(
+    data: CreateProjectDecisionInput
+  ) {
+    if (!data || typeof data !== "object") {
+      throw new AppError(
+        "Decision data is required",
+        400,
+        "VALIDATION_ERROR"
+      );
+    }
+
+    const project = validateRequiredString(
+      data.project,
+      "project"
+    );
+
+    const module = validateRequiredString(
+      data.module,
+      "module"
+    );
+
+    const title = validateRequiredString(
+      data.title,
+      "title"
+    );
+
+    const description = validateRequiredString(
+      data.description,
+      "description"
+    );
+
+    const rationale = validateRequiredString(
+      data.rationale,
+      "rationale"
+    );
+
+    const source = validateRequiredString(
+      data.source,
+      "source"
+    );
+
+    if (!DECISION_CATEGORIES.includes(data.category)) {
+      throw new AppError(
+        "Invalid decision category",
+        400,
+        "INVALID_CATEGORY"
+      );
+    }
+
+    if (!IMPACT_LEVELS.includes(data.impact)) {
+      throw new AppError(
+        "Invalid impact level",
+        400,
+        "INVALID_IMPACT"
+      );
+    }
+
+    if (
+      data.tags !== undefined &&
+      (
+        !Array.isArray(data.tags) ||
+        !data.tags.every(
+          (tag) => typeof tag === "string"
+        )
+      )
+    ) {
+      throw new AppError(
+        "Tags must be an array of strings",
+        400,
+        "INVALID_TAGS"
+      );
+    }
+
+    const tags = [
+      ...new Set(
+        (data.tags ?? [])
+          .map((tag) => tag.trim())
+          .filter(Boolean)
+      ),
+    ];
+
+    return projectDecisionRepository.create({
+      project,
+      module,
+      title,
+      description,
+      rationale,
+      category: data.category,
+      impact: data.impact,
+      source,
+      tags,
+    });
+  },
+
+  async getDecisionById(id: string) {
+    if (!isValidObjectId(id)) {
+      throw new AppError(
+        "Invalid decision ID",
+        400,
+        "INVALID_ID"
+      );
+    }
+
+    const decision =
+      await projectDecisionRepository.findById(id);
+
+    if (!decision) {
+      throw new AppError(
+        "Project decision not found",
+        404,
+        "DECISION_NOT_FOUND"
+      );
+    }
+
+    return decision;
+  },
+
+async approveDecision(
+  id: string,
+  approvedBy: string
+) {
+  const approver = validateRequiredString(
+    approvedBy,
+    "approvedBy"
+  );
+
+  const decision =
+    await this.getDecisionById(id);
+
+  decisionTransitionPolicy.assertTransition(
+    decision.status,
+    "approved"
+  );
+
+  const approvedDecision =
+    await projectDecisionRepository.approve(
+      id,
+      approver
+    );
+
+  if (!approvedDecision) {
+    throw new AppError(
+      "Decision status changed during approval",
+      409,
+      "DECISION_STATE_CONFLICT"
+    );
+  }
+
+  return approvedDecision;
+},
+
+  async getDecisions(
+    filters: ProjectDecisionFilters = {},
+    pagination: ProjectDecisionPagination = {}
+  ) {
+    return projectDecisionRepository.findAll(
+      filters,
+      pagination
+    );
+  },
+};
