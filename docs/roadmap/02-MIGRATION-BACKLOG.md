@@ -1,0 +1,64 @@
+# CPIS — Migration Backlog
+
+Approved 2026-12-08. 36 work packages, not persisted tasks or time estimates. P0 critical; P1 operational MVP; P2 improvement; P3 future. Phase sequence approved; dependencies and gates below are planning guidance, not permission to execute.
+
+| ID | Phase | Priority | Work package |
+|---|---|---|---|
+| MB-001 | 00 | P0 | Consolidate architecture and audit documentation |
+| MB-002 | 00 | P0 | Record approved architectural decisions |
+| MB-003 | 00 | P0 | Establish migration checkpoint |
+| MB-004 | 01 | P0 | Complete transactional Governance Audit Trail |
+| MB-005 | 01 | P0 | Verify atomicity, rollback and regression |
+| MB-006 | 01 | P0 | Verify credentials and MongoDB privileges |
+| MB-007 | 01 | P0 | Implement identity and granular permissions |
+| MB-008 | 01 | P0 | Implement scope authorization and policies |
+| MB-009 | 01 | P0 | Implement persistent action approvals |
+| MB-010 | 01 | P0 | Implement revocation and stop mechanisms |
+| MB-011 | 02 | P0 | Define structured memory contracts |
+| MB-012 | 02 | P0 | Implement provenance, scope and versioning |
+| MB-013 | 02 | P0 | Implement Knowledge and Experience Memory |
+| MB-014 | 02 | P0 | Implement deterministic context retrieval |
+| MB-015 | 02 | P0 | Verify persistence and restart recovery |
+| MB-016 | 03 | P0 | Implement Agent Manager and Developer Agent L2 |
+| MB-017 | 03 | P0 | Implement Goal Manager |
+| MB-018 | 03 | P0 | Implement Task Manager and dependencies |
+| MB-019 | 03 | P0 | Implement operational checkpoints |
+| MB-020 | 03 | P0 | Implement initial deterministic Orchestrator |
+| MB-021 | 04 | P1 | Implement local read-only access |
+| MB-022 | 04 | P1 | Implement Git inspection and controlled verification |
+| MB-023 | 04 | P1 | Implement authorized writes and protected paths |
+| MB-024 | 05 | P1 | Implement Usage Tracking and Pricing Registry |
+| MB-025 | 05 | P1 | Implement budgets, reservations and limits |
+| MB-026 | 05 | P1 | Implement Context Budget and deduplication |
+| MB-027 | 05 | P1 | Verify usage with simulated provider |
+| MB-028 | 06 | P1 | Implement LLM Provider Interface |
+| MB-029 | 06 | P1 | Implement Gemini adapter with authorized budget |
+| MB-030 | 06 | P1 | Run controlled tests and cost benchmark |
+| MB-031 | 07 | P1 | Execute first real Cempai.ai task |
+| MB-032 | 07 | P1 | Verify full execution and continuity cycle |
+| MB-033 | 07 | P1 | Validate MVP Definition of Done |
+| MB-034 | 08 | P2 | Implement human supervision dashboard |
+| MB-035 | 09 | P3 | Implement controlled communication and delegation |
+| MB-036 | 09 | P3 | Add specialized agents as needed |
+
+## Dependencies and acceptance gates
+- 00: verified baseline, approved architecture/backlog, documentation and authorized checkpoint commit.
+- 01: MB-004 before MB-005; verify credentials/privileges before privileged tests; identity before scope/approval/revocation. Unauthorized actions rejected independently of LLM.
+- 02: contracts before persistence/retrieval; verify restart and scope/provenance/version handling.
+- 03: agent identity and goals before tasks, checkpoints and orchestration; verify authorized task resumption.
+- 04: read-only before tests and writes; protect paths, secrets and Git operations; no unrestricted shell.
+- 05: pricing/usage before budgets/reservations; simulated provider proves overbudget requests never invoke provider.
+- 06: interface and simulated controls before paid Gemini; explicit model, verified prices and separate approved budget; compare equivalent tasks and record actual usage.
+- 07: real Cempai task read-only proposal then authorized edits, tests, evidence, cost and checkpoint; verify MVP gates.
+- 08–09: optional future, only demonstrated need.
+
+M1 phases 00–03 (20 packages); M2 04–05 (7); M3 06–07 (6); M4 08–09 (3).
+
+## MB-004 first functional change (selected, implementation not authorized)
+P0, high impact, L2, deterministic. Candidate changes: projectDecision.repository.ts and projectDecision.service.ts. Reuse governanceEvent repository/model; preserve controller/routes and HTTP contracts. Same session for read/conditional update/event. No backfill. Acceptance: successful approval and event persist together; event failure rolls back approval; unauthorized request changes nothing; repeat approval creates no duplicate event; existing HTTP contracts preserved; TypeScript passes; regression and rollback evidence; no new dependencies or Gemini; documentation/checkpoint reflect actual result. MB-005 verifies write/rollback behavior with separately authorized test data. Unknown commit outcomes must be reconciled, not assumed rollback.
+
+## Feature freeze
+MVP: Developer Agent L2, structured memory, deterministic retrieval, governance/audit, goals/tasks, local Git integration, cost controls, bounded Gemini, continuity. Deferred: marketing/finance/social agents, multi-agent collaboration, embeddings, dynamic model routing, advanced dashboard, microservices, commercialization. No paid Gemini in phases 00–05.
+
+## MVP Definition of Done
+Independent CPIS; MongoDB restart persistence; persistent Developer identity; structured memory; relevant context; goals/tasks; checkpoints; verifiable governance; reject unauthorized actions; controlled Cempai repo access; budgets/limits; attributed Gemini consumption; deterministic operations; audit trail; evidence of real Cempai task. Quality gates: functional, regression, governance, persistence, security, resources, documentation, recovery.
