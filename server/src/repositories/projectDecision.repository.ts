@@ -1,4 +1,5 @@
 import { ProjectDecision } from "../models/projectDecision.model.js";
+import type { ClientSession } from "mongoose";
 
 import type {
   CreateProjectDecisionInput,
@@ -22,8 +23,14 @@ export const projectDecisionRepository = {
     });
   },
 
-  async findById(id: string) {
-    return ProjectDecision.findById(id).lean().exec();
+  async findById(id: string, session?: ClientSession) {
+    const query = ProjectDecision.findById(id);
+
+    if (session) {
+      query.session(session);
+    }
+
+    return query.lean().exec();
   },
 
   async findAll(
@@ -91,7 +98,11 @@ export const projectDecisionRepository = {
     };
   },
 
-  async approve(id: string, approvedBy: string) {
+  async approve(id: string, approvedBy: string, session: ClientSession) {
+    if (!session.inTransaction()) {
+      throw new Error("Decision approval requires an active transaction");
+    }
+
     return ProjectDecision.findOneAndUpdate(
       {
         _id: id,
@@ -107,6 +118,7 @@ export const projectDecisionRepository = {
       {
         new: true,
         runValidators: true,
+        session,
       }
     )
       .lean()

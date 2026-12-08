@@ -15,4 +15,7 @@ Source folders: config, controllers, governance, middleware, models, repositorie
 ## Future boundaries
 Local repository bridge: read-only initially, explicit root allowlist, exclude secrets and generated files, no arbitrary shell execution. AI adapter: bounded tools, sanitized context, no owner credentials, no direct database writes. Verification and cost controls precede paid autonomous calls. Dashboard is not yet a verified functional management interface.
 
-Audit trail is the next design task; decision mutation and audit event must be consistent. Evaluate transaction support before selecting implementation.
+## Implemented transactional governance (CPIS-CHG-002)
+Decision approval uses a Mongoose session and `withTransaction()`. The service reads the decision, validates the transition, conditionally updates the proposed decision, and creates a `decision_approved` event using the same session. The session is ended in `finally`. The repository requires an active transaction for approval. Existing HTTP routes, controllers, models and dependencies are unchanged.
+
+The approval timestamp is reused for the event timestamp. Controlled rollback, concurrent approval, authorization rejection, repeated approval and restart persistence were verified. This is not a general-purpose governance engine or production security certification. Unknown commit outcomes require reconciliation. See [verification evidence](../testing/01-TRANSACTIONAL-GOVERNANCE-VERIFICATION.md).

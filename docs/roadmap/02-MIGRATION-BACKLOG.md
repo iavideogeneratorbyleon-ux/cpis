@@ -54,8 +54,16 @@ Approved 2026-12-08. 36 work packages, not persisted tasks or time estimates. P0
 
 M1 phases 00–03 (20 packages); M2 04–05 (7); M3 06–07 (6); M4 08–09 (3).
 
-## MB-004 first functional change (selected, implementation not authorized)
+## MB-004 first functional change (authorized, implemented and verified)
 P0, high impact, L2, deterministic. Candidate changes: projectDecision.repository.ts and projectDecision.service.ts. Reuse governanceEvent repository/model; preserve controller/routes and HTTP contracts. Same session for read/conditional update/event. No backfill. Acceptance: successful approval and event persist together; event failure rolls back approval; unauthorized request changes nothing; repeat approval creates no duplicate event; existing HTTP contracts preserved; TypeScript passes; regression and rollback evidence; no new dependencies or Gemini; documentation/checkpoint reflect actual result. MB-005 verifies write/rollback behavior with separately authorized test data. Unknown commit outcomes must be reconciled, not assumed rollback.
+
+## Progress as of 2026-12-08
+- MB-001–003: completed; architecture baseline commit `ec87dc9`.
+- MB-004–005: implementation and functional verification complete; documentation prepared under CPIS-CHG-002. Formal closure pending authorized commit.
+- MB-006: next; credential rotation status and database privileges require verification. Privileged development tests already ran before this gate was formally closed; this sequencing deviation must not be treated as security approval.
+- MB-007–036: pending.
+
+Evidence: [transactional governance verification](../testing/01-TRANSACTIONAL-GOVERNANCE-VERIFICATION.md) and [Checkpoint 004](../checkpoints/004-2026-12-08.md).
 
 ## Feature freeze
 MVP: Developer Agent L2, structured memory, deterministic retrieval, governance/audit, goals/tasks, local Git integration, cost controls, bounded Gemini, continuity. Deferred: marketing/finance/social agents, multi-agent collaboration, embeddings, dynamic model routing, advanced dashboard, microservices, commercialization. No paid Gemini in phases 00–05.

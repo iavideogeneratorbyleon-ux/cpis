@@ -18,5 +18,10 @@ Baseline: 2026-12-07, code commit `d6b8508`. These documents describe the conver
 - [Checkpoint 002](checkpoints/002-2026-12-08.md)
 - [Checkpoint 003](checkpoints/003-2026-12-08.md)
 
+- [Transactional Governance Verification](testing/01-TRANSACTIONAL-GOVERNANCE-VERIFICATION.md)
+- [Checkpoint 004](checkpoints/004-2026-12-08.md)
+
+Current implementation update: CPIS-CHG-002, based on `ec87dc9`, reviewed through owner-provided code diffs, script contents and test evidence. Historical baseline references above remain historical.
+
 ## Maintenance
 Read the checkpoint, relevant policies and actual code before changing anything. Record decisions and evidence separately. Mark planned features as planned; do not silently reconcile contradictions. Update the relevant document and checkpoint when a milestone changes. Code describes actual behavior; approved decisions describe intended behavior. Escalate conflicts to the owner.
