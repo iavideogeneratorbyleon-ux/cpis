@@ -138,3 +138,206 @@ additional database administration or schema changes.
 - Ahead: 0. Behind: 0.
 - Working tree was clean at remote verification.
 - MB-007 remains pending scope authorization.
+
+## MB-007 implementation and verification update
+
+Date: 2026-12-09.
+Change: CPIS-CHG-004.
+Phase: 01 - Core & Governance Foundation.
+Milestone: 01.
+
+Work package: MB-007 - Identity and granular permissions.
+
+This update supersedes earlier operational status
+statements concerning MB-007 without rewriting
+historical progress records.
+
+### Current work package status
+
+Technical implementation: Complete.
+
+Technical verification: Passed.
+
+Regression quality gate: Passed.
+
+Documentation and closure: In progress.
+
+Formal work package status: Not yet closed.
+
+### Implementation delivered
+
+- Generalized actor identity contract.
+- Human, agent and system actor types.
+- Runtime-validated authorization contexts.
+- Deterministic role and permission registry.
+- Default Deny authorization.
+- Authentication for all decision endpoints.
+- Independent service-level authorization.
+- Trusted proposer and approver attribution.
+- Historical decision compatibility.
+- Request-scoped authorization context cleanup.
+
+Only the configured human Project Owner currently
+has operational authentication.
+
+Contributor and observer roles have been verified
+through deterministic permission tests.
+
+Operational agent authentication and persistent
+identity management remain future capabilities.
+
+### Implementation boundaries
+
+Authorized implementation files: 13.
+
+Modified implementation files: 8.
+
+New implementation files: 5.
+
+No new dependencies were introduced.
+
+No database privilege expansion was performed.
+
+No new collections or indexes were introduced.
+
+No historical identity backfill was performed.
+
+The existing governance event schema and decision
+transition policy were preserved.
+
+### Technical verification
+
+| Verification group | Reported result |
+|---|---|
+| Deterministic identity and authorization | 69/69 |
+| Transactional rollback | 18/18 |
+| Concurrent approvals | 17/17 |
+| Restart and persistence | 45/45 |
+| Final implementation scope | 8/8 |
+| Regression quality gate | 157/157 |
+
+The aggregate combines automated assertions and
+manual verification criteria.
+
+It does not represent 157 independent test cases.
+
+The HTTP-009B operational credential-selection
+incident and authorized recovery remain documented.
+
+### Security findings disposition
+
+ID-F001 through ID-F005 have been addressed
+within the authorized implementation and tested
+boundaries.
+
+This does not constitute production security
+certification.
+
+### Documentation and memory
+
+Architectural decisions D-014 through D-023
+record the established identity and authorization
+architecture.
+
+Project experiences E-013 through E-027 record
+implementation observations, verification results,
+operational incidents and reusable lessons.
+
+The documentation register contains:
+
+- 23 project decision records.
+- 27 project experience records.
+- 50 total documentary memory records.
+
+These are documentation records, not automatically
+approved or persisted MongoDB memory records.
+
+### Remaining closure requirements
+
+- Complete the authorized documentation scope.
+- Complete the final documentation quality gate.
+- Verify the complete repository change scope.
+- Obtain authorization for repository operations.
+- Complete and verify the authorized commit.
+- Complete any separately authorized remote
+  repository synchronization.
+- Record formal work package closure.
+
+No formal closure is established by this update.
+
+### Current formal roadmap progress
+
+| Scope | Closed packages | Total packages | Progress |
+|---|---|---|---|
+| Phase 00 | 3 | 3 | 100% |
+| Phase 01 | 3 | 7 | 42.9% |
+| Milestone 01 | 6 | 20 | 30.0% |
+| Global roadmap | 6 | 36 | 16.7% |
+
+MB-007 is technically verified but is not included
+in the formal closed-package totals.
+
+### Expected progress after formal MB-007 closure
+
+| Scope | Closed packages | Total packages | Progress |
+|---|---|---|---|
+| Phase 00 | 3 | 3 | 100% |
+| Phase 01 | 4 | 7 | 57.1% |
+| Milestone 01 | 7 | 20 | 35.0% |
+| Global roadmap | 7 | 36 | 19.4% |
+
+These projected totals must not be interpreted as
+completed work before formal closure.
+
+Progress measures work package completion, not
+relative engineering effort.
+
+### Remaining Phase 01 work
+
+MB-008 - Scope authorization and policies.
+
+MB-009 - Persistent action approvals.
+
+MB-010 - Revocation and stop mechanisms.
+
+The implemented granular permissions do not
+establish project scope authorization.
+
+Project filters are not authorization boundaries.
+
+Request context invalidation does not establish
+immediate revocation or cancellation of an
+already executing operation.
+
+### Next authorized planning boundary
+
+MB-008 is the next planned work package after
+formal MB-007 closure.
+
+Its implementation requires a separate change
+scope, impact analysis and Project Owner
+authorization.
+
+No MB-008 implementation is authorized by
+this roadmap update.
+
+### Resource consumption
+
+Gemini API calls: 0.
+
+Paid LLM calls: 0.
+
+Direct Gemini API cost: USD 0.00.
+
+MongoDB infrastructure and other operational
+costs were not independently quantified.
+
+The deterministic-first development strategy
+remains unchanged.
+
+### Evidence
+
+- [Identity and Authorization Verification](../testing/03-IDENTITY-AND-AUTHORIZATION-VERIFICATION.md)
+- [Security and Authorization](../governance/03-SECURITY-AND-AUTHORIZATION.md)
+- [Project Decisions](../memory/01-PROJECT-DECISIONS.md)
+- [Project Experiences](../memory/02-PROJECT-EXPERIENCES.md)

@@ -18,6 +18,10 @@ import type {
   ProjectDecisionPagination,
 } from "../types/projectDecision.types.js";
 
+import { authorizationPolicy } from "../governance/authorization.policy.js";
+
+import type { AuthorizationContext } from "../types/identity.types.js";
+
 const validateRequiredString = (value: unknown, field: string): string => {
   if (typeof value !== "string" || value.trim().length === 0) {
     throw new AppError(`${field} is required`, 400, "VALIDATION_ERROR");
@@ -26,8 +30,30 @@ const validateRequiredString = (value: unknown, field: string): string => {
   return value.trim();
 };
 
+async function findDecisionById(id: string, session?: ClientSession) {
+  if (!isValidObjectId(id)) {
+    throw new AppError("Invalid decision ID", 400, "INVALID_ID");
+  }
+
+  const decision = await projectDecisionRepository.findById(id, session);
+
+  if (!decision) {
+    throw new AppError("Project decision not found", 404, "DECISION_NOT_FOUND");
+  }
+
+  return decision;
+}
+
 export const projectDecisionService = {
-  async createDecision(data: CreateProjectDecisionInput) {
+  async createDecision(
+    data: CreateProjectDecisionInput,
+    context: AuthorizationContext
+  ) {
+    const identity = authorizationPolicy.assertPermission(
+      context,
+      "decision:create"
+    );
+
     if (!data || typeof data !== "object") {
       throw new AppError("Decision data is required", 400, "VALIDATION_ERROR");
     }
@@ -77,37 +103,30 @@ export const projectDecisionService = {
       category: data.category,
       impact: data.impact,
       source,
+      proposedBy: identity.actorId,
       tags,
     });
   },
 
-  async getDecisionById(id: string, session?: ClientSession) {
-    if (!isValidObjectId(id)) {
-      throw new AppError("Invalid decision ID", 400, "INVALID_ID");
-    }
+  async getDecisionById(id: string, context: AuthorizationContext) {
+    authorizationPolicy.assertPermission(context, "decision:read");
 
-    const decision = await projectDecisionRepository.findById(id, session);
-
-    if (!decision) {
-      throw new AppError(
-        "Project decision not found",
-        404,
-        "DECISION_NOT_FOUND"
-      );
-    }
-
-    return decision;
+    return findDecisionById(id);
   },
 
-  async approveDecision(id: string, approvedBy: string) {
-    const approver = validateRequiredString(approvedBy, "approvedBy");
+  async approveDecision(id: string, context: AuthorizationContext) {
+    const identity = authorizationPolicy.assertPermission(
+      context,
+      "decision:approve"
+    );
+
+    const approver = identity.actorId;
 
     const session = await mongoose.startSession();
 
     try {
       return await session.withTransaction(async () => {
-        const decision = await this.getDecisionById(id, session);
-
+        const decision = await findDecisionById(id, session);
         decisionTransitionPolicy.assertTransition(decision.status, "approved");
 
         const approvedDecision = await projectDecisionRepository.approve(
@@ -152,9 +171,12 @@ export const projectDecisionService = {
   },
 
   async getDecisions(
+    context: AuthorizationContext,
     filters: ProjectDecisionFilters = {},
     pagination: ProjectDecisionPagination = {}
   ) {
+    authorizationPolicy.assertPermission(context, "decision:read");
+
     return projectDecisionRepository.findAll(filters, pagination);
   },
 };

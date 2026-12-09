@@ -85,6 +85,12 @@ const projectDecisionSchema = new Schema(
       default: null,
     },
 
+    proposedBy: {
+      type: String,
+      trim: true,
+      immutable: true,
+    },
+
     approvedAt: {
       type: Date,
       default: null,

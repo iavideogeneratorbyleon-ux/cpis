@@ -8,16 +8,19 @@ const router = Router();
 
 router.post(
   "/",
+  ownerAuthorizationMiddleware,
   projectDecisionController.create
 );
 
 router.get(
   "/",
+  ownerAuthorizationMiddleware,
   projectDecisionController.getAll
 );
 
 router.get(
   "/:id",
+  ownerAuthorizationMiddleware,
   projectDecisionController.getById
 );
 

@@ -7,8 +7,18 @@ import type {
   ProjectDecisionPagination,
 } from "../types/projectDecision.types.js";
 
+type PersistProjectDecisionInput = CreateProjectDecisionInput & {
+  proposedBy: string;
+};
+
 export const projectDecisionRepository = {
-  async create(data: CreateProjectDecisionInput) {
+  async create(data: PersistProjectDecisionInput) {
+    if (
+      typeof data.proposedBy !== "string" ||
+      data.proposedBy.trim().length === 0
+    ) {
+      throw new Error("Decision creation requires proposer attribution");
+    }
     return ProjectDecision.create({
       project: data.project,
       module: data.module,
@@ -18,6 +28,7 @@ export const projectDecisionRepository = {
       category: data.category,
       impact: data.impact,
       source: data.source,
+      proposedBy: data.proposedBy.trim(),
       tags: data.tags ?? [],
       status: "proposed",
     });

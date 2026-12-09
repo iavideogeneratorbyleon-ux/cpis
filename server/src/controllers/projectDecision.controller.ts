@@ -1,4 +1,3 @@
-
 import type {
   Request,
   Response,
@@ -18,6 +17,31 @@ import {
 import type {
   ProjectDecisionFilters,
 } from "../types/projectDecision.types.js";
+
+import {
+  resolveTrustedIdentity,
+} from "../governance/identityContext.js";
+
+import type {
+  AuthorizationContext,
+} from "../types/identity.types.js";
+
+const requireAuthorizationContext = (
+  res: Response
+): AuthorizationContext => {
+  const context: unknown =
+    res.locals.authorizationContext;
+
+  if (!resolveTrustedIdentity(context)) {
+    throw new AppError(
+      "Owner authorization required",
+      401,
+      "OWNER_UNAUTHORIZED"
+    );
+  }
+
+  return context as AuthorizationContext;
+};
 
 const readQueryString = (
   value: unknown,
@@ -105,9 +129,10 @@ export const projectDecisionController = {
   ): Promise<void> {
     try {
       const decision =
-        await projectDecisionService.createDecision(
-          req.body
-        );
+  await projectDecisionService.createDecision(
+    req.body,
+    requireAuthorizationContext(res)
+  );
 
       res.status(201).json({
         success: true,
@@ -138,9 +163,10 @@ export const projectDecisionController = {
       }
 
       const decision =
-        await projectDecisionService.getDecisionById(
-          id
-        );
+  await projectDecisionService.getDecisionById(
+    id,
+    requireAuthorizationContext(res)
+  );
 
       res.status(200).json({
         success: true,
@@ -214,10 +240,11 @@ export const projectDecisionController = {
       };
 
       const result =
-        await projectDecisionService.getDecisions(
-          filters,
-          pagination
-        );
+  await projectDecisionService.getDecisions(
+    requireAuthorizationContext(res),
+    filters,
+    pagination
+  );
 
       res.status(200).json({
         success: true,
@@ -247,25 +274,11 @@ async approve(
         "INVALID_ID"
       );
     }
-
-    const ownerId = res.locals.ownerId;
-
-    if (
-      typeof ownerId !== "string" ||
-      !ownerId.trim()
-    ) {
-      throw new AppError(
-        "Owner authorization required",
-        401,
-        "OWNER_UNAUTHORIZED"
-      );
-    }
-
     const decision =
-      await projectDecisionService.approveDecision(
-        id,
-        ownerId
-      );
+    await projectDecisionService.approveDecision(
+      id,
+      requireAuthorizationContext(res)
+    );
 
     res.status(200).json({
       success: true,

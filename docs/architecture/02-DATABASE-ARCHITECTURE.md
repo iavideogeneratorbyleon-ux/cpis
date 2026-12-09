@@ -56,7 +56,8 @@ inserts through compromised runtime credentials.
 
 Fields: project, module, title, description, rationale,
 category, status, impact, source, tags, relatedDecisions,
-supersedes, approvedAt, approvedBy, createdAt, updatedAt.
+supersedes, proposedBy, approvedAt, approvedBy,
+createdAt, updatedAt.
 
 Mongoose also supplies _id and __v.
 
@@ -71,6 +72,44 @@ Approval metadata defaults to null.
 The initial status is proposed.
 
 Related decisions and supersedes reference decision IDs.
+
+### Trusted proposer attribution
+
+Change: CPIS-CHG-004.
+Work package: MB-007.
+
+The proposedBy field identifies the authenticated
+actor responsible for creating a decision proposal.
+
+Mongoose field configuration:
+
+- Type: String.
+- trim: true.
+- immutable: true.
+- No default value.
+- Not required at schema level.
+
+New decisions created through the application service
+must receive proposedBy from a trusted authorization
+context.
+
+The repository requires a non-empty proposer identity
+for new decision creation.
+
+Client-supplied identity fields do not determine
+the persisted proposer or approver.
+
+Historical documents without proposedBy remain valid
+and readable.
+
+No historical identity backfill was performed.
+
+Mongoose immutability is an application-level
+constraint, not an absolute database-level
+immutability guarantee.
+
+Application actor identity is separate from the
+MongoDB runtime identity.
 
 ## Governance event schema baseline
 
@@ -128,6 +167,39 @@ identity during CPIS-CHG-003.
 The rollback test injects a controlled failure before
 governance event insertion. It does not simulate an
 actual database outage or failure after event insertion.
+
+### Identity and authorization regression
+
+CPIS-CHG-004 verified that the identity and granular
+authorization implementation preserves the existing
+transactional governance behavior.
+
+Reported verification results:
+
+- Transactional rollback: 18/18.
+- Concurrent approvals: 17/17.
+- Restart and persistence: 45/45.
+
+The rollback test verified that the authenticated
+proposer attribution remains unchanged after a
+controlled transaction failure.
+
+The concurrency test verified that two authenticated
+approval requests produce exactly one successful
+approval and one governance event.
+
+Restart verification confirmed persistence of decision
+states, proposer and approver attribution, governance
+events and historical document compatibility.
+
+The existing runtime permission matrix was not
+expanded for MB-007.
+
+No new collections, indexes or historical data
+migrations were introduced.
+
+These results apply to the tested scenarios and do
+not constitute general production certification.
 
 Decision approval must not be confused with implementation
 verification.
@@ -191,3 +263,5 @@ No schema changes are authorized by this document.
 - CPIS-CHG-003: security verification and least privilege.
 - docs/testing/01-TRANSACTIONAL-GOVERNANCE-VERIFICATION.md
 - docs/testing/02-SECURITY-VERIFICATION.md
+- CPIS-CHG-004: identity and authorization verification.
+- docs/testing/03-IDENTITY-AND-AUTHORIZATION-VERIFICATION.md

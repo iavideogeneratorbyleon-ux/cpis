@@ -1,6 +1,4 @@
 
-import { timingSafeEqual } from "node:crypto";
-
 import type {
   Request,
   Response,
@@ -9,79 +7,53 @@ import type {
 
 import { AppError } from "../utils/appError.js";
 
+import {
+  authenticateOwner,
+  resolveTrustedIdentity,
+  invalidateAuthorizationContext,
+} from "../governance/identityContext.js";
+
 export const ownerAuthorizationMiddleware = (
   req: Request,
   res: Response,
   next: NextFunction
 ): void => {
-  const expectedKey =
-    process.env.CPIS_OWNER_API_KEY;
-
-  const ownerId =
-    process.env.CPIS_OWNER_ID;
-
-  if (
-    !expectedKey ||
-    !/^[a-f0-9]{64}$/.test(expectedKey) ||
-    !ownerId?.trim()
-  ) {
-    next(
-      new AppError(
-        "Owner authorization is not configured",
-        503,
-        "OWNER_AUTH_NOT_CONFIGURED"
-      )
+  try {
+    const context = authenticateOwner(
+      req.get("x-cpis-owner-key")
     );
 
-    return;
-  }
+    const identity = resolveTrustedIdentity(context);
 
-  const providedKey =
-    req.get("x-cpis-owner-key");
+    if (!identity) {
+      invalidateAuthorizationContext(context);
 
-  if (
-    !providedKey ||
-    !/^[a-f0-9]{64}$/.test(providedKey)
-  ) {
-    next(
-      new AppError(
+      throw new AppError(
         "Owner authorization required",
         401,
         "OWNER_UNAUTHORIZED"
-      )
-    );
+      );
+    }
 
+    const cleanup = (): void => {
+      invalidateAuthorizationContext(context);
+
+      delete res.locals.authorizationContext;
+      delete res.locals.ownerId;
+
+      res.off("finish", cleanup);
+      res.off("close", cleanup);
+    };
+
+    res.once("finish", cleanup);
+    res.once("close", cleanup);
+
+    res.locals.ownerId = identity.actorId;
+    res.locals.authorizationContext = context;
+  } catch (error) {
+    next(error);
     return;
   }
-
-  const expectedBuffer = Buffer.from(
-    expectedKey,
-    "hex"
-  );
-
-  const providedBuffer = Buffer.from(
-    providedKey,
-    "hex"
-  );
-
-  const isAuthorized = timingSafeEqual(
-    expectedBuffer,
-    providedBuffer
-  );
-
-  if (!isAuthorized) {
-    next(
-      new AppError(
-        "Owner authorization required",
-        401,
-        "OWNER_UNAUTHORIZED"
-      )
-    );
-
-    return;
-  }
-
-  res.locals.ownerId = ownerId.trim();
 
   next();
 };

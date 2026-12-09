@@ -1,0 +1,111 @@
+import { timingSafeEqual } from "node:crypto";
+
+import { AppError } from "../utils/appError.js";
+
+import type {
+  ActorIdentity,
+  AuthorizationContext,
+} from "../types/identity.types.js";
+
+const trustedContexts = new WeakMap<
+  AuthorizationContext,
+  ActorIdentity
+>();
+
+export function authenticateOwner(
+  providedKey: unknown
+): AuthorizationContext {
+  const expectedKey =
+    process.env.CPIS_OWNER_API_KEY;
+
+  const ownerId =
+    process.env.CPIS_OWNER_ID?.trim();
+
+  if (
+    !expectedKey ||
+    !/^[a-f0-9]{64}$/.test(expectedKey) ||
+    !ownerId
+  ) {
+    throw new AppError(
+      "Owner authorization is not configured",
+      503,
+      "OWNER_AUTH_NOT_CONFIGURED"
+    );
+  }
+
+  if (
+    typeof providedKey !== "string" ||
+    !/^[a-f0-9]{64}$/.test(providedKey)
+  ) {
+    throw new AppError(
+      "Owner authorization required",
+      401,
+      "OWNER_UNAUTHORIZED"
+    );
+  }
+
+  const expectedBuffer = Buffer.from(
+    expectedKey,
+    "hex"
+  );
+
+  const providedBuffer = Buffer.from(
+    providedKey,
+    "hex"
+  );
+
+  if (
+    !timingSafeEqual(
+      expectedBuffer,
+      providedBuffer
+    )
+  ) {
+    throw new AppError(
+      "Owner authorization required",
+      401,
+      "OWNER_UNAUTHORIZED"
+    );
+  }
+
+  const identity: ActorIdentity =
+    Object.freeze({
+      actorId: ownerId,
+      actorType: "human",
+      roles: Object.freeze([
+        "project_owner",
+      ] as const),
+      status: "active",
+    });
+
+  const context = Object.freeze(
+    Object.create(null)
+  ) as AuthorizationContext;
+
+  trustedContexts.set(
+    context,
+    identity
+  );
+
+  return context;
+}
+
+export function resolveTrustedIdentity(
+  context: unknown
+): ActorIdentity | undefined {
+  if (
+    typeof context !== "object" ||
+    context === null
+  ) {
+    return undefined;
+  }
+
+  return trustedContexts.get(
+    context as AuthorizationContext
+  );
+}
+
+export function invalidateAuthorizationContext(
+  context: AuthorizationContext
+): void {
+  trustedContexts.delete(context);
+}
