@@ -70,3 +70,65 @@ MVP: Developer Agent L2, structured memory, deterministic retrieval, governance/
 
 ## MVP Definition of Done
 Independent CPIS; MongoDB restart persistence; persistent Developer identity; structured memory; relevant context; goals/tasks; checkpoints; verifiable governance; reject unauthorized actions; controlled Cempai repo access; budgets/limits; attributed Gemini consumption; deterministic operations; audit trail; evidence of real Cempai task. Quality gates: functional, regression, governance, persistence, security, resources, documentation, recovery.
+
+## Progress update - CPIS-CHG-003
+
+Date: 2026-12-08
+
+### Completed baseline
+
+MB-001 through MB-005 are formally closed.
+
+CPIS-CHG-002 was committed and pushed successfully.
+
+Verified commit:
+
+4cc7d4721c719803d41e96a72831c740c43b197a
+
+### MB-006 - Security verification
+
+Technical remediation is complete.
+
+- SEC-F001: environment file protection resolved.
+- SEC-F002: restricted runtime identity implemented.
+- SEC-F003: unrestricted network access removed.
+- Transactional approval and rollback verified.
+- Permanent runtime configuration verified.
+- Legacy privileged identity retired.
+- On-demand administrative identity strategy approved.
+
+Current status:
+Technical verification complete; formal closure pending
+documentation verification and authorized commit/push.
+
+Evidence:
+docs/testing/02-SECURITY-VERIFICATION.md
+
+Checkpoint:
+docs/checkpoints/005-2026-12-08.md
+
+### Progress accounting
+
+| Scope | Formally closed | Total | Progress |
+|---|---:|---:|---:|
+| Phase 01 | 2 | 7 | 28.6% |
+| Milestone 01 | 5 | 20 | 25.0% |
+| Overall roadmap | 5 | 36 | 13.9% |
+
+Expected progress after formal MB-006 closure:
+
+| Scope | Closed | Total | Progress |
+|---|---:|---:|---:|
+| Phase 01 | 3 | 7 | 42.9% |
+| Milestone 01 | 6 | 20 | 30.0% |
+| Overall roadmap | 6 | 36 | 16.7% |
+
+### Next work package
+
+MB-007 - Identity & Granular Permissions.
+
+MB-007 must not be treated as authorized for implementation
+until MB-006 is formally closed and its scope is approved.
+
+The approved migration strategy does not authorize
+additional database administration or schema changes.

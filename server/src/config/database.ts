@@ -13,6 +13,8 @@ export const connectDatabase = async (): Promise<void> => {
   await mongoose.connect(mongoUri, {
     dbName: "cpis",
     serverSelectionTimeoutMS: 5000,
+    autoIndex: false,
+    autoCreate: false,
   });
 
   console.log("MongoDB connected successfully");
