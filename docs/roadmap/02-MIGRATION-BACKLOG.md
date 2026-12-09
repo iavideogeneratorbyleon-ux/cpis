@@ -58,10 +58,10 @@ M1 phases 00–03 (20 packages); M2 04–05 (7); M3 06–07 (6); M4 08–09 (3).
 P0, high impact, L2, deterministic. Candidate changes: projectDecision.repository.ts and projectDecision.service.ts. Reuse governanceEvent repository/model; preserve controller/routes and HTTP contracts. Same session for read/conditional update/event. No backfill. Acceptance: successful approval and event persist together; event failure rolls back approval; unauthorized request changes nothing; repeat approval creates no duplicate event; existing HTTP contracts preserved; TypeScript passes; regression and rollback evidence; no new dependencies or Gemini; documentation/checkpoint reflect actual result. MB-005 verifies write/rollback behavior with separately authorized test data. Unknown commit outcomes must be reconciled, not assumed rollback.
 
 ## Progress as of 2026-12-08
-- MB-001–003: completed; architecture baseline commit `ec87dc9`.
-- MB-004–005: implementation and functional verification complete; documentation prepared under CPIS-CHG-002. Formal closure pending authorized commit.
-- MB-006: next; credential rotation status and database privileges require verification. Privileged development tests already ran before this gate was formally closed; this sequencing deviation must not be treated as security approval.
-- MB-007–036: pending.
+- MB-001–003: CLOSED; architecture baseline commit `ec87dc9`.
+- MB-004–005: CLOSED; transactional governance implementation and verification consolidated under CPIS-CHG-002, commit `4cc7d47`.
+- MB-006: CLOSED; security verification and remediation consolidated under CPIS-CHG-003, commit `abe4a3a`. Historical sequencing deviation: privileged development tests ran before this security gate was formally closed. This deviation must not be treated as security approval.
+- MB-007–036: pending. MB-007 is the next work package, subject to scope approval.
 
 Evidence: [transactional governance verification](../testing/01-TRANSACTIONAL-GOVERNANCE-VERIFICATION.md) and [Checkpoint 004](../checkpoints/004-2026-12-08.md).
 
@@ -98,8 +98,8 @@ Technical remediation is complete.
 - On-demand administrative identity strategy approved.
 
 Current status:
-Technical verification complete; formal closure pending
-documentation verification and authorized commit/push.
+CLOSED - Technical verification, documentation review,
+authorized commit and remote verification completed.
 
 Evidence:
 docs/testing/02-SECURITY-VERIFICATION.md
@@ -110,14 +110,6 @@ docs/checkpoints/005-2026-12-08.md
 ### Progress accounting
 
 | Scope | Formally closed | Total | Progress |
-|---|---:|---:|---:|
-| Phase 01 | 2 | 7 | 28.6% |
-| Milestone 01 | 5 | 20 | 25.0% |
-| Overall roadmap | 5 | 36 | 13.9% |
-
-Expected progress after formal MB-006 closure:
-
-| Scope | Closed | Total | Progress |
 |---|---:|---:|---:|
 | Phase 01 | 3 | 7 | 42.9% |
 | Milestone 01 | 6 | 20 | 30.0% |
@@ -132,3 +124,17 @@ until MB-006 is formally closed and its scope is approved.
 
 The approved migration strategy does not authorize
 additional database administration or schema changes.
+
+
+### Formal MB-006 closure evidence
+
+- Status: CLOSED.
+- Security verification: 7/7.
+- Security findings resolved: 3/3.
+- Remote verification: 8/8.
+- Verified implementation commit: abe4a3ad763312f763b5c771ca065b4f64b2b4cf
+- Branch: feature/governance-audit-trail
+- Local and remote commit hashes matched.
+- Ahead: 0. Behind: 0.
+- Working tree was clean at remote verification.
+- MB-007 remains pending scope authorization.
