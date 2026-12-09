@@ -341,3 +341,87 @@ remains unchanged.
 - [Security and Authorization](../governance/03-SECURITY-AND-AUTHORIZATION.md)
 - [Project Decisions](../memory/01-PROJECT-DECISIONS.md)
 - [Project Experiences](../memory/02-PROJECT-EXPERIENCES.md)
+
+---
+
+## Formal closure - CPIS-CHG-004 / MB-007
+
+### MB-007 disposition
+
+- Technical implementation: complete.
+- Technical verification: complete.
+- Documentation verification: complete.
+- Implementation commit: `82b00fe966170ad300d54f75609fde50f961760d`
+- Implementation remote synchronization: verified.
+- Formal closure authorization: granted by the owner.
+- Closure effective after this record is committed,
+  synchronized, and verified against the remote branch.
+
+Upon satisfaction of these closure conditions,
+MB-007 is CLOSED.
+
+The previous MB-007 implementation update remains
+preserved as historical evidence.
+
+### Completion evidence
+
+| Verification | Result |
+| --- | --- |
+| TypeScript compilation | PASS |
+| Deterministic identity checks | 69/69 |
+| Transactional rollback | 18/18 |
+| Concurrent approvals | 17/17 |
+| Restart and persistence | 45/45 |
+| Implementation scope | 8/8 |
+| Aggregate regression criteria | 157/157 |
+| Repository and scope verification | 18/18 |
+| Documentation integrity | 25/25 |
+| Controlled implementation staging | 14/14 |
+| Implementation synchronization | 6/6 |
+
+Repeated deterministic verification does not increase
+the historical regression total.
+
+The aggregate regression result combines automated
+checks and manually verified acceptance criteria.
+
+### Roadmap progress after effective closure
+
+| Scope | Before closure | After closure |
+| --- | --- | --- |
+| Phase 00 | 3/3 - 100% | 3/3 - 100% |
+| Phase 01 | 3/7 - 42.9% | 4/7 - 57.1% |
+| Milestone 01 | 6/20 - 30.0% | 7/20 - 35.0% |
+| Global roadmap | 6/36 - 16.7% | 7/36 - 19.4% |
+
+The migration backlog retains its original 36 work
+packages. No work package is added or removed.
+
+### Remaining Phase 01 work packages
+
+| Work package | Subject | Status |
+| --- | --- | --- |
+| MB-008 | Scope Authorization Policies | Pending |
+| MB-009 | Persistent Action Approvals | Pending |
+| MB-010 | Revocation and Emergency Stop | Pending |
+
+MB-008 is the next planned work package.
+
+Its implementation is not authorized by the closure
+of MB-007.
+
+### Resource and scope boundaries
+
+- No additional functional implementation.
+- No database schema migration.
+- No new dependencies.
+- No Gemini API calls.
+- Direct Gemini API cost: USD 0.00.
+- Infrastructure costs were not independently measured.
+- No merge into main.
+
+### Evidence references
+
+- [Identity verification](../testing/03-IDENTITY-AND-AUTHORIZATION-VERIFICATION.md)
+- [Operational checkpoint](../checkpoints/006-2026-12-09.md)
+- [Security and authorization](../governance/03-SECURITY-AND-AUTHORIZATION.md)

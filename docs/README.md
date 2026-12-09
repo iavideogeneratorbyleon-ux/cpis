@@ -364,3 +364,82 @@ remains unchanged.
 No additional implementation, database
 operation or paid execution is authorized
 by this documentation update.
+
+---
+
+## Formal closure - CPIS-CHG-004 / MB-007
+
+### Operational status
+
+- Change ID: CPIS-CHG-004
+- Work package: MB-007
+- Work package name: Identity and Granular Permissions
+- Implementation status: complete and verified
+- Owner authorization for formal closure: granted
+- Implementation commit: `82b00fe966170ad300d54f75609fde50f961760d`
+- Previous baseline: `e40bbeb75a411be414a8dee5cc5aa5e16339ece7`
+- Branch: `feature/governance-audit-trail`
+- Implementation synchronization: verified
+- Formal closure: effective upon successful commit,
+  remote synchronization, and final verification of
+  this closure record.
+
+This section supersedes earlier operational status
+statements concerning MB-007 once the closure
+conditions have been satisfied.
+
+### Verified capabilities
+
+- Runtime-validated authorization contexts.
+- Deterministic roles and granular permissions.
+- Default-deny authorization.
+- Authentication for all decision operations.
+- Independent service-level authorization.
+- Trusted proposer and approver attribution.
+- Request-scoped authorization context cleanup.
+- Historical decision compatibility.
+- Preserved transactional governance.
+
+### Verification summary
+
+- Deterministic identity verification: 69/69.
+- Regression quality gate: 157/157.
+- Repository and scope verification: 18/18.
+- Documentation integrity: 25/25 accumulated criteria.
+- Implementation synchronization verification: 6/6.
+- Implementation files consolidated: 13.
+- Documentation files consolidated: 10.
+- Documented project decisions: 23.
+- Documented project experiences: 27.
+
+### Roadmap after effective closure
+
+| Scope | Completed | Total | Progress |
+| --- | ---: | ---: | ---: |
+| Phase 00 | 3 | 3 | 100% |
+| Phase 01 | 4 | 7 | 57.1% |
+| Milestone 01 | 7 | 20 | 35.0% |
+| Global roadmap | 7 | 36 | 19.4% |
+
+### Operational continuity
+
+The next planned work package is MB-008:
+Scope Authorization Policies.
+
+MB-008 requires a separate change-control scope and
+owner authorization before implementation.
+
+Existing security limitations and maintenance
+observations remain applicable.
+
+No Gemini integration or paid LLM execution was
+introduced by MB-007.
+
+Direct Gemini API cost: USD 0.00.
+
+### Supporting documentation
+
+- [Migration backlog](roadmap/02-MIGRATION-BACKLOG.md)
+- [Operational checkpoint](checkpoints/006-2026-12-09.md)
+- [Identity verification](testing/03-IDENTITY-AND-AUTHORIZATION-VERIFICATION.md)
+- [Security and authorization](governance/03-SECURITY-AND-AUTHORIZATION.md)
