@@ -1,3 +1,4 @@
+
 import { ProjectDecision } from "../models/projectDecision.model.js";
 import type { ClientSession } from "mongoose";
 
@@ -6,6 +7,15 @@ import type {
   ProjectDecisionFilters,
   ProjectDecisionPagination,
 } from "../types/projectDecision.types.js";
+
+import type {
+  ScopeGrants,
+} from "../types/scope.types.js";
+
+import {
+  buildScopeQuery,
+  buildScopedDecisionQuery,
+} from "./projectDecisionScope.query.js";
 
 type PersistProjectDecisionInput = CreateProjectDecisionInput & {
   proposedBy: string;
@@ -19,6 +29,7 @@ export const projectDecisionRepository = {
     ) {
       throw new Error("Decision creation requires proposer attribution");
     }
+
     return ProjectDecision.create({
       project: data.project,
       module: data.module,
@@ -34,8 +45,21 @@ export const projectDecisionRepository = {
     });
   },
 
-  async findById(id: string, session?: ClientSession) {
-    const query = ProjectDecision.findById(id);
+  async findById(
+    id: string,
+    grants: ScopeGrants,
+    session?: ClientSession
+  ) {
+    const scopeQuery = buildScopeQuery(grants);
+
+    const query = ProjectDecision.findOne({
+      $and: [
+        { _id: id },
+        scopeQuery,
+      ],
+    }).collation({
+      locale: "simple",
+    });
 
     if (session) {
       query.session(session);
@@ -45,6 +69,7 @@ export const projectDecisionRepository = {
   },
 
   async findAll(
+    grants: ScopeGrants,
     filters: ProjectDecisionFilters = {},
     pagination: ProjectDecisionPagination = {}
   ) {
@@ -61,41 +86,23 @@ export const projectDecisionRepository = {
 
     const skip = (page - 1) * limit;
 
-    const query = {
-      ...(filters.project && {
-        project: filters.project,
-      }),
-
-      ...(filters.module && {
-        module: filters.module,
-      }),
-
-      ...(filters.category && {
-        category: filters.category,
-      }),
-
-      ...(filters.status && {
-        status: filters.status,
-      }),
-
-      ...(filters.impact && {
-        impact: filters.impact,
-      }),
-
-      ...(filters.tags?.length && {
-        tags: { $all: filters.tags },
-      }),
-    };
+    const query = buildScopedDecisionQuery(
+      grants,
+      filters
+    );
 
     const [decisions, total] = await Promise.all([
       ProjectDecision.find(query)
+        .collation({ locale: "simple" })
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(limit)
         .lean()
         .exec(),
 
-      ProjectDecision.countDocuments(query).exec(),
+      ProjectDecision.countDocuments(query)
+        .collation({ locale: "simple" })
+        .exec(),
     ]);
 
     return {
@@ -109,15 +116,27 @@ export const projectDecisionRepository = {
     };
   },
 
-  async approve(id: string, approvedBy: string, session: ClientSession) {
+  async approve(
+    id: string,
+    approvedBy: string,
+    grants: ScopeGrants,
+    session: ClientSession
+  ) {
     if (!session.inTransaction()) {
       throw new Error("Decision approval requires an active transaction");
     }
 
+    const scopeQuery = buildScopeQuery(grants);
+
     return ProjectDecision.findOneAndUpdate(
       {
-        _id: id,
-        status: "proposed",
+        $and: [
+          {
+            _id: id,
+            status: "proposed",
+          },
+          scopeQuery,
+        ],
       },
       {
         $set: {
@@ -132,6 +151,7 @@ export const projectDecisionRepository = {
         session,
       }
     )
+      .collation({ locale: "simple" })
       .lean()
       .exec();
   },

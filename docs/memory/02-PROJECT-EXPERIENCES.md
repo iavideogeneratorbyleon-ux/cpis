@@ -725,3 +725,748 @@ Evidence:
 - [Identity and Authorization Verification](../testing/03-IDENTITY-AND-AUTHORIZATION-VERIFICATION.md)
 - [Security and Authorization](../governance/03-SECURITY-AND-AUTHORIZATION.md)
 - [Project Decisions](01-PROJECT-DECISIONS.md)
+
+## Scope authorization and operational continuity experiences
+
+Change: CPIS-CHG-005.
+Work package: MB-008.
+Date: 2026-12-09.
+Documentation authorization: DOC-AUTH-001.
+
+These entries consolidate observed implementation,
+verification and operational experiences.
+
+They distinguish verified behavior, controlled
+simulation, operational incidents and remaining
+limitations.
+
+### E-028 - Scope Authorization Gap Identification
+
+Source: CPIS-CHG-005 / Stage 01.
+
+Context:
+
+The existing identity and granular permission
+foundation established who could perform an
+operation but did not independently constrain
+the resources accessible to that actor.
+
+Observation:
+
+Decision creation, individual retrieval,
+collection retrieval and approval lacked
+independent project and module authorization.
+
+Collection counts could also expose information
+outside an intended resource boundary.
+
+Existing project filters were request parameters,
+not authorization controls.
+
+Resolution:
+
+Introduce explicit trusted scope assignments,
+deterministic scope evaluation and scope-constrained
+repository operations.
+
+Reusable lesson:
+
+Audit resource authorization independently
+from authentication and action permissions.
+
+Include collection metadata, counts, pagination
+and transactional updates in authorization audits.
+
+Status: Identified, addressed and verified within
+the implemented decision operation scope.
+
+### E-029 - Trusted Scope Context Verification
+
+Source: CPIS-CHG-005 / Stage 06.
+
+Context:
+
+Scope authority must originate from trusted
+server-side authorization mechanisms.
+
+Observation:
+
+Client resource identifiers and independently
+constructed scope objects must not establish
+trusted service authorization.
+
+Verification:
+
+Trusted scope assignments were associated with
+runtime-validated authorization contexts.
+
+Deterministic verification exercised trusted,
+fabricated and invalidated authorization contexts.
+
+Context invalidation removes the associated
+trusted identity and scope assignments.
+
+The configured Project Owner receives an explicit
+global scope assignment.
+
+Reusable lesson:
+
+Keep authorization assignments separate from
+client-controlled resource identifiers.
+
+Validate context provenance before accepting
+authorization information.
+
+Limitations:
+
+Only the configured Project Owner currently
+has operational authentication.
+
+The in-memory context mechanism is not a
+sandbox against arbitrary in-process code.
+
+Status: Verified within the declared scenarios.
+
+### E-030 - Invalid Scope and Default Deny Verification
+
+Source: CPIS-CHG-005 / Stage 06.
+
+Context:
+
+Malformed scope grants can accidentally broaden
+authorization if validation is incomplete.
+
+Verification:
+
+Deterministic tests exercised invalid grants,
+empty grant collections, malformed resource
+identifiers and unsupported scope structures.
+
+A malformed grant invalidates the supplied
+grant collection, including collections containing
+an otherwise valid global grant.
+
+Resource identifiers require exact matching
+and reject wildcard markers.
+
+Reusable lesson:
+
+Validate the entire authorization grant
+collection before evaluating resource access.
+
+Do not silently discard malformed grants
+and continue with remaining authority.
+
+Global scope must not bypass resource
+identifier validation.
+
+Status: Verified within the deterministic
+scope verification scenarios.
+
+### E-031 - Cross-Project and Cross-Module Isolation
+
+Source: CPIS-CHG-005 / Stage 06 / VER-007.
+
+Context:
+
+Module authorization must remain associated
+with the project to which the module belongs.
+
+Verification:
+
+Controlled repository and service scenarios
+exercised project-specific and project-and-module
+scope grants.
+
+Existing decisions in cpis, cpis-test and
+cpis-security-test provided resource boundaries
+for positive and negative retrieval scenarios.
+
+A module name shared by different projects
+did not independently establish access.
+
+Cross-paired project and module grants did
+not establish unintended cross-product access.
+
+Reusable lesson:
+
+Represent project-and-module authorization
+as associated resource pairs.
+
+Do not independently combine project lists
+and module lists when evaluating grants.
+
+Limitations:
+
+Restricted scope grants were supplied through
+controlled verification contexts.
+
+The existing cpis-test fixtures did not provide
+multiple populated modules within that project.
+
+Operational restricted actor HTTP authentication
+was not established.
+
+Status: Verified within the recorded scenarios.
+
+### E-032 - Scope-Constrained Filtering and Pagination
+
+Source: CPIS-CHG-005 / Stage 06 / VER-006.
+
+Context:
+
+Filtering and pagination can disclose protected
+information even when individual records are
+correctly restricted.
+
+Verification:
+
+Controlled MongoDB repository tests exercised
+authorized and incompatible project filters,
+module filters, status filters and pagination.
+
+Collection retrieval and count operations used
+the same authorization and filter predicate.
+
+The recorded pagination baseline contained
+nine accessible decisions.
+
+With a page limit of four, the observed
+record counts were four, four, one and zero.
+
+The approved subset contained six decisions,
+with page counts of four, two and zero.
+
+The tested pages preserved expected ordering
+and did not duplicate decision identifiers.
+
+Reusable lesson:
+
+Apply authorization constraints before retrieval
+and counting.
+
+Verify total records, total pages, page contents
+and incompatible filter behavior together.
+
+Limitations:
+
+Retrieval and counting remain separate
+database operations.
+
+Concurrent snapshot consistency was not
+established by these tests.
+
+Status: Verified within the recorded dataset
+and pagination scenarios.
+
+### E-033 - Resource Existence Confidentiality
+
+Source: CPIS-CHG-005 / Stage 06 / VER-007.
+
+Context:
+
+Different responses for inaccessible and absent
+resources may disclose protected resource existence.
+
+Verification:
+
+Controlled service scenarios compared requests
+for existing decisions outside authorized scope
+with requests for a nonexistent decision.
+
+Both produced the same not-found error code,
+message and status semantics after applicable
+authorization prerequisites.
+
+Invalid authorization contexts were rejected
+before repository retrieval.
+
+Reusable lesson:
+
+Avoid distinguishing inaccessible resources
+from nonexistent resources when that distinction
+would expose protected information.
+
+Keep authentication, permission and resource
+existence failures independently defined.
+
+Limitations:
+
+Equivalent error responses do not establish
+protection against timing or other side channels.
+
+Restricted actor HTTP behavior was not
+independently exercised.
+
+Status: Verified at the controlled service
+and repository boundaries.
+
+### E-034 - Transactional Scope Defense in Depth
+
+Source: CPIS-CHG-005 / Stage 06 / VER-008.
+
+Context:
+
+A service-level authorization check alone
+does not establish that the persistence
+operation remains resource constrained.
+
+Verification:
+
+Controlled transactional scenarios exercised
+unauthorized service lookup and repository-level
+approval attempts with incompatible scope grants.
+
+Unauthorized service lookup did not reach
+decision update or governance event creation.
+
+Repository approval attempts with incompatible
+project, module and cross-paired grants did not
+modify the protected fixture.
+
+Authorized transactional approval preserved
+the expected resource identifiers and created
+one associated governance event.
+
+Decision identifier:
+
+6b19e9479e4391ddbc98ab77
+
+Governance event identifier:
+
+6b19e9ad4ee101d1a6829342
+
+Subsequent independent verification confirmed
+the persisted decision and event.
+
+Reusable lesson:
+
+Constrain both transactional retrieval and
+conditional updates using authorized resource
+predicates.
+
+Verify decision state and audit evidence
+together.
+
+Limitations:
+
+Restricted grants were exercised through
+controlled verification mechanisms.
+
+The positive approval scenario does not
+independently establish rollback behavior.
+
+Status: Verified within the recorded
+transactional scenarios.
+
+### E-035 - Scope Reevaluation During Simulated Transaction Retry
+
+Source: CPIS-CHG-005 / Stage 06.
+
+Context:
+
+A transaction callback may be executed again
+after a retryable transaction failure.
+
+Authorization established before the original
+callback must not automatically authorize
+subsequent callback executions.
+
+Verification:
+
+Deterministic verification simulated transaction
+callback reexecution after trusted scope authority
+was no longer available.
+
+The subsequent callback reevaluated authorization
+and rejected the operation before another
+repository lookup.
+
+Session cleanup was also exercised.
+
+Reusable lesson:
+
+Reevaluate permission and resource authorization
+inside retryable transaction callbacks.
+
+Do not rely exclusively on authority resolved
+before opening a transaction session.
+
+Limitations:
+
+The retry scenario was simulated.
+
+An actual MongoDB driver-triggered retry
+with changing authorization was not demonstrated.
+
+Immediate revocation and cancellation of
+already executing operations remain planned.
+
+Status: Verified through controlled simulation.
+
+### E-036 - Transactional Rollback and Concurrency Regression
+
+Source: CPIS-CHG-005 / Stage 07 / REG-004 and REG-005.
+
+Context:
+
+Scope authorization changes must preserve
+the previously established transactional
+governance guarantees.
+
+Verification:
+
+The existing rollback and concurrency scripts
+were inspected before execution.
+
+The Project Owner explicitly authorized the
+required persistent test fixtures and operations.
+
+Rollback verification completed 18/18 criteria.
+
+Rollback decision identifier:
+
+6b19ec07fc6c0fc165fa836f
+
+A controlled governance event creation failure
+occurred after the transactional decision update.
+
+The decision returned to its original proposed
+state and no associated approval event persisted.
+
+Concurrent approval verification completed
+17/17 criteria.
+
+Concurrent decision identifier:
+
+6b19ed1ccd328898aec96186
+
+Governance event identifier:
+
+6b19ed1ccd328898aec96187
+
+Two concurrent HTTP approval requests produced
+one successful response and one conflict.
+
+Exactly one associated approval event persisted.
+
+Reusable lesson:
+
+Repeat relevant transactional regression tests
+after authorization changes.
+
+Inspect scripts and identify persistent side
+effects before authorizing execution.
+
+Do not repeat database-writing tests merely
+to reconstruct conversational context.
+
+Limitations:
+
+The rollback failure was deliberately injected
+before governance event insertion.
+
+The concurrency test exercised the configured
+Project Owner, not independent restricted actors.
+
+The Mongoose new option deprecation warning
+remains a maintenance observation.
+
+Status: Verified within the recorded scenarios.
+
+### E-037 - Effective Process Restart Verification
+
+Source: CPIS-CHG-005 / Stage 07 / REG-006.
+
+Context:
+
+Restart and persistence verification requires
+evidence that the original runtime process
+has actually been replaced.
+
+Observation:
+
+An initial server startup message was received,
+but subsequent process inspection showed that
+the original backend process remained active.
+
+Original backend PID:
+
+65019
+
+The initial startup output did not establish
+an effective process restart.
+
+Resolution:
+
+Inspect process identity, start time, parent
+process, working directory and listening port.
+
+Complete controlled process recovery before
+accepting post-restart evidence.
+
+The subsequently verified backend process
+had PID 9236.
+
+The new process served the expected health
+endpoint and authenticated decision requests.
+
+Reusable lesson:
+
+Do not accept startup logs alone as evidence
+of an effective runtime restart.
+
+Verify that the original process is no longer
+serving the application and that a new process
+has assumed the expected runtime responsibility.
+
+Limitations:
+
+The original unsuccessful shutdown cause
+was not determined.
+
+A graceful database connection shutdown
+was not independently demonstrated.
+
+Status: Effective restart verified.
+
+### E-038 - Controlled Process Group Recovery
+
+Source: CPIS-CHG-005 / Stage 07 / REG-006D.
+
+Context:
+
+Normal termination attempts did not stop
+the original development server process.
+
+Observation:
+
+Process inspection identified the npm,
+watcher and backend process hierarchy.
+
+The verified process group was 64994.
+
+Its observed members were:
+
+- 64994
+- 65006
+- 65019
+
+Resolution:
+
+The Project Owner explicitly authorized
+SIGTERM for the identified process group only.
+
+Process group membership and backend start
+time were checked again before termination.
+
+Subsequent inspection confirmed that the
+identified group was no longer active and
+that the listening port had been released.
+
+A new backend process was then started
+and verified.
+
+Reusable lesson:
+
+Identify the exact process hierarchy before
+performing termination operations.
+
+Prefer normal shutdown procedures first.
+
+Require explicit authorization for targeted
+process termination when normal shutdown fails.
+
+Revalidate process identity immediately
+before execution.
+
+Do not reuse historical process identifiers
+as current operational targets.
+
+Limitations:
+
+The cause of the failed normal shutdown
+remains undetermined.
+
+SIGTERM delivery does not by itself establish
+graceful application or database cleanup.
+
+The authorization was specific to the
+recorded process group and was consumed.
+
+Status: Operational recovery verified.
+
+### E-039 - Independent MongoDB Atlas Verification
+
+Source: CPIS-CHG-005 / Stage 07 / REG-006.
+
+Context:
+
+Application API responses alone do not provide
+independent persistence evidence.
+
+Verification:
+
+The Project Owner enabled ChatGPT access
+to MongoDB Atlas for consultation.
+
+Read-only queries were used to inspect
+selected CPIS decision and governance records
+before and after the effective backend restart.
+
+The observed collection totals remained:
+
+- project_decisions: 14.
+- project_governance_events: 8.
+
+Four selected decisions and two associated
+governance events were compared.
+
+The selected records represented authorized
+scope approval, rollback, concurrent approval
+and a protected historical architecture decision.
+
+The compared documents remained unchanged
+across the effective restart.
+
+Authenticated API recovery subsequently
+completed 47/47 acceptance criteria.
+
+Reusable lesson:
+
+Use independent persistence inspection when
+available to corroborate application behavior.
+
+Verify actual process replacement before
+classifying database evidence as post-restart.
+
+Distinguish selected-record comparisons from
+complete database integrity verification.
+
+Limitations:
+
+The comparisons did not cover every document
+in the collections.
+
+Independent queries did not establish a
+single concurrent database snapshot.
+
+The connector's effective write permissions
+were not independently audited.
+
+No database writes were requested through
+the connector.
+
+The ChatGPT connector is an external
+collaboration capability, not an implemented
+CPIS Engine integration.
+
+Status: Independent selected-record persistence
+and authenticated recovery verified.
+
+### E-040 - GitHub-Assisted Documentation Retrieval
+
+Source: CPIS-CHG-005 / Stage 08 / DOC-001.
+
+Context:
+
+Repeated manual document retrieval increases
+Project Owner interaction overhead and can
+introduce unnecessary context duplication.
+
+Verification:
+
+The Project Owner enabled GitHub consultation
+for the CPIS repository.
+
+Documentation was retrieved directly from
+the repository using the known baseline commit:
+
+5cb58279ba09b88802c1718143929329fffd1368
+
+Nine document retrievals supported the
+documentation baseline audit.
+
+Local repository inspection independently
+established the active branch, local HEAD,
+document inventory and visible working tree state.
+
+Reusable lesson:
+
+Use targeted, commit-specific document
+retrieval when reliable repository access
+is available.
+
+Preserve source provenance and distinguish
+versioned repository content from local
+uncommitted changes.
+
+Avoid requesting manual copies of documents
+that can be reliably retrieved directly.
+
+Limitations:
+
+Commit-specific retrieval does not establish
+the current remote branch HEAD.
+
+Remote repository access does not expose
+uncommitted local implementation changes.
+
+The ChatGPT GitHub connector is not the
+planned CPIS local repository bridge.
+
+No repository write, commit, push or merge
+was requested through the connector.
+
+Status: Verified as an external collaboration
+and documentation retrieval capability.
+
+### MB-008 experience register boundaries
+
+E-028 through E-040 document observed
+experiences from CPIS-CHG-005.
+
+The experiences preserve the distinction
+between deterministic tests, controlled
+simulation, real database verification,
+HTTP verification and operational recovery.
+
+Stage 06 completed 259/259 reported
+principal acceptance criteria.
+
+Stage 07 completed 297/297 reported
+principal acceptance criteria.
+
+The combined 556/556 aggregate includes
+automated assertions and manual criteria.
+
+It does not represent 556 independent
+automated test cases.
+
+Supplementary inspection and recovery
+evidence remains separately classified.
+
+These results do not establish production
+security certification or complete database
+integrity.
+
+The project_experiences collection and
+automated experience ingestion remain
+future capabilities.
+
+These records must not be automatically
+imported into MongoDB.
+
+No additional database-writing verification
+or paid LLM execution is authorized by
+this document.
+
+Supporting evidence:
+
+- [Project Decisions](01-PROJECT-DECISIONS.md)
+- [Security and Authorization](../governance/03-SECURITY-AND-AUTHORIZATION.md)
+- [System Architecture](../architecture/01-SYSTEM-ARCHITECTURE.md)
+
+The dedicated MB-008 verification document
+and operational checkpoint remain planned
+deliverables of Stage 08.

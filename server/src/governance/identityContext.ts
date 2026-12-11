@@ -1,3 +1,4 @@
+
 import { timingSafeEqual } from "node:crypto";
 
 import { AppError } from "../utils/appError.js";
@@ -7,10 +8,26 @@ import type {
   AuthorizationContext,
 } from "../types/identity.types.js";
 
+import type {
+  ScopeGrants,
+} from "../types/scope.types.js";
+
 const trustedContexts = new WeakMap<
   AuthorizationContext,
   ActorIdentity
 >();
+
+const trustedScopeAssignments = new WeakMap<
+  AuthorizationContext,
+  ScopeGrants
+>();
+
+const OWNER_SCOPE_GRANTS: ScopeGrants =
+  Object.freeze([
+    Object.freeze({
+      level: "global" as const,
+    }),
+  ]);
 
 export function authenticateOwner(
   providedKey: unknown
@@ -86,6 +103,11 @@ export function authenticateOwner(
     identity
   );
 
+  trustedScopeAssignments.set(
+    context,
+    OWNER_SCOPE_GRANTS
+  );
+
   return context;
 }
 
@@ -104,8 +126,35 @@ export function resolveTrustedIdentity(
   );
 }
 
+export function resolveTrustedScopeGrants(
+  context: unknown
+): ScopeGrants | undefined {
+  if (
+    typeof context !== "object" ||
+    context === null
+  ) {
+    return undefined;
+  }
+
+  const identity =
+    resolveTrustedIdentity(context);
+
+  if (
+    !identity ||
+    identity.status !== "active"
+  ) {
+    return undefined;
+  }
+
+  return trustedScopeAssignments.get(
+    context as AuthorizationContext
+  );
+}
+
 export function invalidateAuthorizationContext(
   context: AuthorizationContext
 ): void {
   trustedContexts.delete(context);
+
+  trustedScopeAssignments.delete(context);
 }

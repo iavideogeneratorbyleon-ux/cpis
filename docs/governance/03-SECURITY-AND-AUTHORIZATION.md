@@ -583,3 +583,562 @@ require further review before production use.
 
 No paid Gemini execution or additional security
 implementation is authorized by this document.
+
+## Scope authorization and security - CPIS-CHG-005
+
+Date: 2026-12-09.
+Work package: MB-008.
+Phase: 01 - Core & Governance Foundation.
+Documentation authorization: DOC-AUTH-001.
+
+Technical implementation: Complete.
+Technical verification: Passed.
+Formal work package closure: Pending.
+
+This section supersedes earlier statements
+identifying project and module scope authorization
+as unimplemented.
+
+Historical security records remain preserved.
+
+### Security objectives
+
+MB-008 extends the existing identity and
+granular permission foundation with independent
+resource scope authorization.
+
+The implementation follows the approved
+governance principles:
+
+- Human authority.
+- Default deny.
+- Least privilege.
+- Separation of authorization responsibilities.
+- Explicit scope enforcement.
+- Defense in depth.
+- Fail-closed authorization.
+- No self-escalation.
+- Traceability and accountability.
+
+Revocability remains an architectural
+requirement with additional implementation
+planned under MB-010.
+
+The authorization mechanism remains
+deterministic and independent of LLM output.
+
+### Independent authorization requirements
+
+A protected decision operation requires:
+
+1. A trusted active authorization context.
+2. The required action permission.
+3. Valid trusted scope assignments.
+4. An authorized resource boundary.
+5. Applicable domain and governance validation.
+
+Authentication does not establish unrestricted
+resource authorization.
+
+Action permission does not establish scope.
+
+Scope does not grant a missing permission.
+
+A valid scope grant does not bypass domain
+validation or decision transition rules.
+
+Client-supplied resource identifiers are
+not authorization credentials.
+
+### Approved scope levels
+
+| Scope | Authorized boundary |
+|---|---|
+| global | Valid resources across projects and modules |
+| project | Valid resources within one exact project |
+| module | Valid resources within one exact project and module pair |
+
+Module scope is associated with a specific
+project.
+
+A module does not represent an organizational
+department.
+
+Organization, department, agent and task
+scope dimensions are not implemented by MB-008.
+
+### Trusted scope authority
+
+Trusted scope assignments are maintained
+separately from actor identity.
+
+The server associates scope assignments
+with trusted authorization contexts through
+a private WeakMap.
+
+The configured Project Owner receives an
+explicit frozen global scope assignment
+during successful authentication.
+
+Global scope is not inferred from role
+membership or action permissions.
+
+The existing owner credential must not
+be delegated to future agents.
+
+Client requests cannot establish or expand
+trusted scope assignments.
+
+No public scope assignment endpoint was
+introduced.
+
+No persistent scope assignment collection
+was introduced.
+
+Invalidating a trusted authorization context
+removes its identity and scope associations.
+
+The current mechanism protects trusted
+authorization context provenance within
+the intended application execution model.
+
+It is not a security sandbox against arbitrary
+code executing inside the server process.
+
+### Deterministic scope validation
+
+The scope registry validates supported
+grant structures and resource identifiers.
+
+Grant structures must match their supported
+scope variant.
+
+Unsupported grant variants, unexpected grant
+properties and malformed grant collections
+cannot establish valid scope authority.
+
+Empty grant collections are denied.
+
+Sparse or malformed grant collections
+are denied.
+
+A malformed grant invalidates the complete
+grant collection.
+
+An otherwise valid global grant does not
+override an invalid grant in the same collection.
+
+Project and module identifiers must be
+non-empty strings with the required
+normalization.
+
+Wildcard markers are not accepted.
+
+Matching is exact and case-sensitive.
+
+Multiple valid grants represent a union
+of authorized resource boundaries.
+
+Project and module associations must remain
+intact.
+
+Independent project and module lists must
+not create unintended cross-product access.
+
+Global scope does not bypass resource
+identifier validation.
+
+### Decision creation authorization
+
+The protected decision service validates
+the required permission and trusted scope.
+
+The requested project and module values
+are normalized and validated through the
+existing creation contract.
+
+The normalized resource boundary must
+be authorized before persistence.
+
+Unauthorized creation must not reach
+repository persistence.
+
+The repository create contract remains
+unchanged.
+
+Creation authorization is enforced by
+the protected service.
+
+Direct internal repository access must
+not be exposed as an unrestricted tool
+for agents or external callers.
+
+### Individual decision retrieval
+
+Individual retrieval uses a resource-constrained
+repository query.
+
+The requested decision identifier is
+intersected with the authorized resource
+predicate.
+
+An inaccessible decision must not be
+returned merely because its identifier
+is known.
+
+After applicable authentication, permission,
+scope and identifier validation, an inaccessible
+decision and an absent decision produce
+the same not-found error semantics.
+
+This behavior reduces direct resource
+existence disclosure.
+
+It does not establish protection against
+every possible timing or other side channel.
+
+### Collection authorization
+
+Collection retrieval applies the authorized
+resource predicate before returning records.
+
+Requested filters are intersected with
+the authorized resource predicate.
+
+Request filters cannot expand scope.
+
+Valid but incompatible filters return
+an empty authorized collection.
+
+Supported repository filters remain:
+
+- project
+- module
+- category
+- status
+- impact
+- tags
+
+Filter structures are validated before
+query construction.
+
+Collection retrieval and count operations
+use the same scope and filter predicate.
+
+Pagination metadata is derived from
+the constrained count operation.
+
+Scope-constrained queries use simple
+collation to preserve exact matching.
+
+Collection retrieval and counting remain
+separate database operations.
+
+Concurrent snapshot consistency is not
+guaranteed.
+
+### Transactional approval authorization
+
+The approval service validates permission
+and trusted scope before opening a
+database session.
+
+Permission and trusted scope are evaluated
+again inside the transaction callback.
+
+Transactional decision retrieval is
+constrained by the authorized resource
+predicate.
+
+The conditional approval update requires:
+
+- The expected decision identifier.
+- The expected proposed status.
+- The authorized resource predicate.
+- An active transaction session.
+
+Unauthorized transactional lookup must
+not reach decision update or governance
+event creation.
+
+A conditional update that does not match
+the required state and resource predicate
+must not establish successful approval.
+
+Decision approval and governance event
+creation remain part of the same transaction.
+
+The existing trusted identity attribution
+requirements remain applicable.
+
+Approval does not modify the existing
+project or module boundary.
+
+The transaction session is released
+through the existing service lifecycle.
+
+Authorization reevaluation during a
+transaction callback retry was verified
+through controlled simulation.
+
+An actual MongoDB driver-triggered retry
+with changing authorization was not
+independently demonstrated.
+
+Immediate revocation and cancellation
+of executing operations remain outside
+the implemented scope.
+
+### Authorization error semantics
+
+| Condition | HTTP status | Error code |
+|---|---|---|
+| Missing or invalid owner credential | 401 | OWNER_UNAUTHORIZED |
+| Untrusted authorization context | 401 | OWNER_UNAUTHORIZED |
+| Missing required action permission | 403 | PERMISSION_DENIED |
+| Missing or invalid trusted scope authority | 403 | SCOPE_DENIED |
+| Creation outside authorized scope | 403 | SCOPE_DENIED |
+| Absent or inaccessible individual decision | 404 | DECISION_NOT_FOUND |
+| Invalid transition on an accessible decision | 409 | INVALID_DECISION_TRANSITION |
+| Conditional decision state conflict | 409 | DECISION_STATE_CONFLICT |
+| Invalid owner authentication configuration | 503 | OWNER_AUTH_NOT_CONFIGURED |
+
+These conditions are subject to the
+applicable validation order.
+
+Existing request validation errors
+remain applicable.
+
+Valid collection filters that do not
+intersect authorized resources return
+HTTP 200 with an empty collection.
+
+SCOPE_DENIED is the additional scope
+authorization error introduced by MB-008.
+
+Existing HTTP endpoint paths and public
+decision service signatures remain unchanged.
+
+### Resource boundary integrity
+
+The existing project and module fields
+define the application resource boundary.
+
+No resource relocation operation was
+introduced.
+
+Approval preserves the resource boundary.
+
+No database schema migration was introduced.
+
+The application-level authorization mechanism
+does not establish absolute database
+immutability of project and module fields.
+
+Direct privileged database access remains
+outside the authorization boundary provided
+by protected application services.
+
+### Database security continuity
+
+The existing CPIS runtime database identity
+and least-privilege architecture remain
+applicable.
+
+MB-008 did not require additional database
+privileges or collection permissions.
+
+The current scope policies constrain
+application repository operations.
+
+They do not replace database authentication,
+database authorization or network controls.
+
+Governance events remain append-only
+relative to the authorized ordinary runtime
+operation model.
+
+Privileged administrative access and
+direct database credentials remain separate
+security considerations.
+
+No database credential values are included
+in this document.
+
+### Security verification evidence
+
+| Verification group | Reported result |
+|---|---|
+| Stage 06 - Positive and Negative Verification | 259/259 |
+| Stage 07 - Regression and Persistence | 297/297 |
+| Combined principal acceptance criteria | 556/556 |
+
+The aggregate includes automated assertions
+and manual operational criteria.
+
+It does not represent 556 independent
+automated test cases.
+
+Verified scenarios include:
+
+- Trusted and fabricated authorization contexts.
+- Invalidated authorization contexts.
+- Independent permission and scope evaluation.
+- Malformed and empty scope grants.
+- Exact project and module matching.
+- Cross-project resource isolation.
+- Project-and-module pair integrity.
+- Scope-constrained collection filters.
+- Scope-constrained counts and pagination.
+- Equivalent inaccessible and absent resource errors.
+- Unauthorized transactional lookup.
+- Repository-level approval scope enforcement.
+- Authorized transactional approval.
+- Simulated transaction retry authorization loss.
+- Transactional rollback regression.
+- Concurrent approval regression.
+- Effective backend restart.
+- Selected-record persistence verification.
+- Authenticated API recovery.
+
+Supplementary script inspection, preflight
+and operational recovery evidence remains
+separately classified.
+
+### Verification limitations
+
+Only the configured Project Owner currently
+has operational authentication.
+
+Restricted scope grants were exercised
+through deterministic tests and controlled
+service and repository verification contexts.
+
+Restricted actor HTTP authentication was
+not independently demonstrated.
+
+The recorded test dataset did not contain
+multiple populated modules within cpis-test.
+
+The transaction retry authorization loss
+scenario was simulated.
+
+The rollback failure was deliberately
+injected before governance event insertion.
+
+The concurrency regression exercised the
+configured Project Owner.
+
+Post-restart persistence verification
+covered selected decision and governance
+records, not every database document.
+
+Independent database queries did not
+establish a single concurrent snapshot.
+
+A graceful database connection shutdown
+was not independently demonstrated.
+
+The cause of the unsuccessful normal
+development server shutdown remains
+undetermined.
+
+These limitations must remain visible
+when evaluating the current security
+assurance level.
+
+### External consultation boundaries
+
+ChatGPT-assisted GitHub and MongoDB Atlas
+consultation supported verification and
+documentation activities.
+
+These external connectors are not
+implemented CPIS Engine integrations.
+
+Read-only consultation was used within
+the declared verification scope.
+
+The effective connector write permissions
+were not independently audited.
+
+Connector availability does not authorize
+repository or database modifications.
+
+Uncommitted local implementation changes
+are not established by remote GitHub
+document retrieval.
+
+### Remaining security capabilities
+
+The current implementation does not
+establish:
+
+- Persistent identity management.
+- Operational agent authentication.
+- Operational restricted actor authentication.
+- Persistent scope assignment management.
+- Organization and department scope enforcement.
+- Persistent action approvals.
+- Immediate revocation.
+- Emergency stop mechanisms.
+- Cancellation of already executing operations.
+- Complete production security certification.
+
+Transport security, deployment hardening,
+rate limiting and credential lifecycle
+management require further review before
+production use.
+
+MB-009 remains planned for persistent
+action approvals.
+
+MB-010 remains planned for revocation
+and emergency stop mechanisms.
+
+Neither work package is authorized by
+this document.
+
+### Governance and resource boundaries
+
+MB-008 did not introduce:
+
+- New HTTP endpoint paths.
+- Database schema migrations.
+- New software dependencies.
+- Additional database runtime privileges.
+- Gemini integration.
+- Paid LLM execution.
+
+The deterministic-first governance
+architecture remains applicable.
+
+No agent may expand its own permissions
+or resource scope.
+
+No new implementation or persistent
+verification operation is authorized
+by this documentation update.
+
+### Supporting references
+
+Architectural decisions:
+
+D-024 through D-032.
+
+Operational experiences:
+
+E-028 through E-040.
+
+Related documentation:
+
+- [Project Decisions](../memory/01-PROJECT-DECISIONS.md)
+- [Project Experiences](../memory/02-PROJECT-EXPERIENCES.md)
+- [System Architecture](../architecture/01-SYSTEM-ARCHITECTURE.md)
+- [API Reference](../architecture/03-API-REFERENCE.md)
+- [Database Architecture](../architecture/02-DATABASE-ARCHITECTURE.md)
+- [Migration Backlog](../roadmap/02-MIGRATION-BACKLOG.md)
+
+Formal MB-008 closure remains subject to
+documentation review and authorized
+repository operations.

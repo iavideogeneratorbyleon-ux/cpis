@@ -1,3 +1,4 @@
+
 import mongoose, { isValidObjectId } from "mongoose";
 
 import type { ClientSession } from "mongoose";
@@ -20,7 +21,11 @@ import type {
 
 import { authorizationPolicy } from "../governance/authorization.policy.js";
 
+import { scopeAuthorizationPolicy } from "../governance/scopeAuthorization.policy.js";
+
 import type { AuthorizationContext } from "../types/identity.types.js";
+
+import type { ScopeGrants } from "../types/scope.types.js";
 
 const validateRequiredString = (value: unknown, field: string): string => {
   if (typeof value !== "string" || value.trim().length === 0) {
@@ -30,12 +35,20 @@ const validateRequiredString = (value: unknown, field: string): string => {
   return value.trim();
 };
 
-async function findDecisionById(id: string, session?: ClientSession) {
+async function findDecisionById(
+  id: string,
+  grants: ScopeGrants,
+  session?: ClientSession
+) {
   if (!isValidObjectId(id)) {
     throw new AppError("Invalid decision ID", 400, "INVALID_ID");
   }
 
-  const decision = await projectDecisionRepository.findById(id, session);
+  const decision = await projectDecisionRepository.findById(
+    id,
+    grants,
+    session
+  );
 
   if (!decision) {
     throw new AppError("Project decision not found", 404, "DECISION_NOT_FOUND");
@@ -54,6 +67,8 @@ export const projectDecisionService = {
       "decision:create"
     );
 
+    scopeAuthorizationPolicy.requireGrants(context);
+
     if (!data || typeof data !== "object") {
       throw new AppError("Decision data is required", 400, "VALIDATION_ERROR");
     }
@@ -61,6 +76,11 @@ export const projectDecisionService = {
     const project = validateRequiredString(data.project, "project");
 
     const module = validateRequiredString(data.module, "module");
+
+    scopeAuthorizationPolicy.assertScope(context, {
+      project,
+      module,
+    });
 
     const title = validateRequiredString(data.title, "title");
 
@@ -111,27 +131,46 @@ export const projectDecisionService = {
   async getDecisionById(id: string, context: AuthorizationContext) {
     authorizationPolicy.assertPermission(context, "decision:read");
 
-    return findDecisionById(id);
+    const grants =
+      scopeAuthorizationPolicy.requireGrants(context);
+
+    return findDecisionById(id, grants);
   },
 
   async approveDecision(id: string, context: AuthorizationContext) {
-    const identity = authorizationPolicy.assertPermission(
+    authorizationPolicy.assertPermission(
       context,
       "decision:approve"
     );
 
-    const approver = identity.actorId;
+    scopeAuthorizationPolicy.requireGrants(context);
 
     const session = await mongoose.startSession();
 
     try {
       return await session.withTransaction(async () => {
-        const decision = await findDecisionById(id, session);
+        const identity = authorizationPolicy.assertPermission(
+          context,
+          "decision:approve"
+        );
+
+        const grants =
+          scopeAuthorizationPolicy.requireGrants(context);
+
+        const approver = identity.actorId;
+
+        const decision = await findDecisionById(
+          id,
+          grants,
+          session
+        );
+
         decisionTransitionPolicy.assertTransition(decision.status, "approved");
 
         const approvedDecision = await projectDecisionRepository.approve(
           id,
           approver,
+          grants,
           session
         );
 
@@ -177,6 +216,13 @@ export const projectDecisionService = {
   ) {
     authorizationPolicy.assertPermission(context, "decision:read");
 
-    return projectDecisionRepository.findAll(filters, pagination);
+    const grants =
+      scopeAuthorizationPolicy.requireGrants(context);
+
+    return projectDecisionRepository.findAll(
+      grants,
+      filters,
+      pagination
+    );
   },
 };

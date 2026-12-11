@@ -319,3 +319,379 @@ this document.
 - [API Reference](03-API-REFERENCE.md)
 - [Security and Authorization](../governance/03-SECURITY-AND-AUTHORIZATION.md)
 - [Migration Backlog](../roadmap/02-MIGRATION-BACKLOG.md)
+
+## Scope authorization architecture - CPIS-CHG-005
+
+Date: 2026-12-09.
+Work package: MB-008.
+Phase: 01 - Core & Governance Foundation.
+Documentation authorization: DOC-AUTH-001.
+
+Technical implementation: Complete.
+Technical verification: Passed.
+Formal work package closure: Pending.
+
+This update supersedes earlier statements
+identifying scope authorization as unimplemented.
+
+Historical architecture records remain preserved.
+
+### Architectural continuity
+
+MB-008 extends the deterministic governance
+foundation introduced by previous work packages.
+
+The approved Modular Monolith architecture
+remains unchanged.
+
+The implementation preserves independent
+authorization responsibilities:
+
+- Authentication.
+- Granular action permissions.
+- Resource scope authorization.
+- Domain governance.
+- Transactional persistence and audit.
+
+Persistent action approvals and immediate
+revocation remain planned capabilities.
+
+The current architecture does not depend
+on an LLM for authorization decisions.
+
+### Resource scope model
+
+The existing project and module fields
+define decision resource boundaries.
+
+The supported scope levels are:
+
+| Level | Authorized boundary |
+|---|---|
+| global | Valid resources across projects and modules |
+| project | Valid resources within one exact project |
+| module | Valid resources within one exact project and module pair |
+
+Module scope is project-specific.
+
+A module is not an organizational department.
+
+No organization or department registry
+was introduced by MB-008.
+
+Global scope is explicit and does not
+bypass resource identifier validation.
+
+### Scope contracts
+
+Implemented internal contracts:
+
+- ScopeLevel.
+- ScopeGrant.
+- ScopeGrants.
+- ResourceScope.
+
+ScopeGrant is a discriminated union.
+
+| Grant level | Required fields |
+|---|---|
+| global | level |
+| project | level, project |
+| module | level, project, module |
+
+Grant fields are readonly.
+
+The level field identifies the grant variant.
+
+Project and module fields are strings.
+
+ScopeGrants represents a readonly collection
+of ScopeGrant values.
+
+ResourceScope identifies a resource through
+its project and module fields.
+
+The authoritative implementation remains
+server/src/types/scope.types.ts.
+
+Multiple grants represent a union of
+authorized resource boundaries.
+
+Project and module pairs must remain
+associated during authorization evaluation.
+
+### Trusted scope assignment
+
+Trusted scope assignments are maintained
+separately from ActorIdentity.
+
+The identity context implementation uses
+a private WeakMap to associate scope grants
+with trusted authorization contexts.
+
+The configured Project Owner receives an
+explicit frozen global scope assignment
+during successful authentication.
+
+Scope is not inferred from role membership.
+
+Client-supplied project and module fields
+identify requested resources.
+
+They do not establish authorization grants.
+
+Invalidating a context removes its trusted
+identity and scope associations.
+
+Persistent scope assignment management
+remains unimplemented.
+
+Only the configured Project Owner currently
+has operational authentication.
+
+### Authorization components
+
+| Component | Responsibility |
+|---|---|
+| identityContext.ts | Trusted identity and scope association |
+| scopeRegistry.ts | Deterministic grant and resource validation |
+| scopeAuthorization.policy.ts | Trusted scope resolution and evaluation |
+| projectDecisionScope.query.ts | Validated scope and filter query construction |
+| projectDecision.service.ts | Permission, scope and domain enforcement |
+| projectDecision.repository.ts | Resource-constrained persistence operations |
+| scope.types.ts | Internal scope contracts |
+| verifyScopeAuthorization.ts | Deterministic scope verification |
+
+These responsibilities remain internal
+to the existing server application.
+
+No new external authorization service,
+microservice or framework was introduced.
+
+### Logical authorization flow
+
+For protected decision operations:
+
+1. Authenticate the request.
+2. Establish a trusted authorization context.
+3. Validate the required action permission.
+4. Resolve trusted scope assignments.
+5. Validate the requested resource or filters.
+6. Enforce applicable resource boundaries.
+7. Execute the authorized domain operation.
+8. Return the authorized result.
+
+The exact sequence of domain validation
+depends on the operation.
+
+Individual retrieval and approval enforce
+resource scope through constrained lookup.
+
+Collection retrieval intersects requested
+filters with authorized resource predicates.
+
+Creation validates the normalized project
+and module boundary before persistence.
+
+The service remains an independent
+authorization boundary outside HTTP.
+
+Permission and scope policies are invoked
+by the protected service.
+
+They are not separate new HTTP middlewares.
+
+### Repository authorization boundary
+
+Scope-constrained repository operations:
+
+- findById.
+- findAll.
+- approve.
+
+The repository create contract remains
+unchanged.
+
+Creation authorization is enforced by
+the protected service before persistence.
+
+The scope query builder validates grants
+and constructs resource predicates.
+
+Collection retrieval and count operations
+use the same scope and filter predicate.
+
+Scope-constrained queries use simple
+collation for exact matching.
+
+Global grants still require valid project
+and module resource identifiers.
+
+Repository operations are internal
+persistence contracts.
+
+They are not unrestricted agent tools.
+
+Collection retrieval and counting are
+separate database operations.
+
+Concurrent snapshot consistency is not
+guaranteed by the current implementation.
+
+### Transactional approval
+
+The approval service validates permission
+and scope before opening a database session.
+
+Permission and scope are evaluated again
+inside the transaction callback.
+
+The transactional decision lookup is
+constrained by authorized resource scope.
+
+The conditional approval update requires:
+
+- The expected decision identifier.
+- The expected proposed status.
+- The authorized resource predicate.
+- An active transaction session.
+
+Decision approval and governance event
+creation remain within the same transaction.
+
+Approval does not change the resource's
+project or module fields.
+
+Transaction session cleanup remains
+part of the service lifecycle.
+
+The existing transactional governance
+foundation is preserved.
+
+### Implementation scope
+
+Modified implementation files:
+
+- server/src/governance/identityContext.ts
+- server/src/repositories/projectDecision.repository.ts
+- server/src/services/projectDecision.service.ts
+
+New implementation files:
+
+- server/src/governance/scopeAuthorization.policy.ts
+- server/src/governance/scopeRegistry.ts
+- server/src/repositories/projectDecisionScope.query.ts
+- server/src/scripts/verifyScopeAuthorization.ts
+- server/src/types/scope.types.ts
+
+Total implementation files: 8.
+
+No database schema migration was introduced.
+
+No new dependencies were introduced.
+
+No HTTP endpoint paths were changed.
+
+Public decision service signatures remain
+unchanged.
+
+Internal repository contracts were extended
+to require explicit scope grants for
+protected retrieval and approval operations.
+
+### Verification summary
+
+| Verification group | Reported result |
+|---|---|
+| Stage 06 - Positive and Negative Verification | 259/259 |
+| Stage 07 - Regression and Persistence | 297/297 |
+| Combined principal acceptance criteria | 556/556 |
+
+The aggregate includes automated assertions
+and manual operational acceptance criteria.
+
+It does not represent 556 independent
+automated test cases.
+
+Verification included deterministic tests,
+controlled service and repository scenarios,
+real MongoDB transactions, authenticated HTTP
+requests and selected-record persistence checks
+after an effective backend restart.
+
+Supplementary inspection and operational
+recovery evidence remains separately classified.
+
+### Current architectural limitations
+
+The current implementation does not establish:
+
+- Persistent identity management.
+- Operational restricted actor authentication.
+- Operational agent authentication.
+- Persistent scope assignment management.
+- Organization or department scope enforcement.
+- Persistent action approvals.
+- Immediate revocation.
+- Emergency stop mechanisms.
+- Cancellation of already executing operations.
+- Complete production security certification.
+
+Restricted scope verification used controlled
+test contexts and explicit repository grants.
+
+Operational restricted actor HTTP verification
+remains unavailable.
+
+Transaction retry authorization reevaluation
+was verified through controlled simulation.
+
+An actual driver-triggered retry with changing
+authority was not demonstrated.
+
+The authorization mechanism is not a sandbox
+against arbitrary code inside the server process.
+
+Application-level resource constraints do not
+establish absolute database immutability.
+
+### Future governance development
+
+MB-009 remains the next planned work package:
+
+Persistent Action Approvals.
+
+MB-010 remains planned:
+
+Revocation and Emergency Stop.
+
+Neither work package is authorized by this
+architecture update.
+
+The deterministic-first development strategy
+remains unchanged.
+
+No Gemini integration or paid LLM execution
+was introduced by MB-008.
+
+### Supporting architectural decisions
+
+D-024 through D-032 document the approved
+scope authorization direction and related
+implementation choices.
+
+E-028 through E-040 document the associated
+verification and operational experiences.
+
+References:
+
+- [Project Decisions](../memory/01-PROJECT-DECISIONS.md)
+- [Project Experiences](../memory/02-PROJECT-EXPERIENCES.md)
+- [Security and Authorization](../governance/03-SECURITY-AND-AUTHORIZATION.md)
+- [API Reference](03-API-REFERENCE.md)
+- [Architectural Vision 2.0](05-ARCHITECTURAL-VISION-2.0.md)
+- [Migration Backlog](../roadmap/02-MIGRATION-BACKLOG.md)
+
+Formal MB-008 closure remains subject to
+documentation review and authorized
+repository operations.

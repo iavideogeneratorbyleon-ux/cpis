@@ -425,3 +425,401 @@ of MB-007.
 - [Identity verification](../testing/03-IDENTITY-AND-AUTHORIZATION-VERIFICATION.md)
 - [Operational checkpoint](../checkpoints/006-2026-12-09.md)
 - [Security and authorization](../governance/03-SECURITY-AND-AUTHORIZATION.md)
+
+## Implementation update - CPIS-CHG-005 / MB-008
+
+Date: 2026-12-09.
+Work package: MB-008.
+Subject: Scope Authorization Policies.
+Phase: 01 - Core & Governance Foundation.
+Documentation authorization: DOC-AUTH-001.
+
+### MB-008 disposition
+
+- Architectural definition: complete.
+- Contract and impact analysis: complete.
+- Authorized implementation: complete.
+- Positive and negative verification: complete.
+- Regression and persistence verification: complete.
+- Documentation and repository closure: in progress.
+- Formal work package closure: pending.
+
+This update supersedes the previous
+operational status identifying MB-008
+as pending implementation.
+
+The historical MB-007 closure record
+remains preserved.
+
+MB-008 is not yet counted as a completed
+roadmap work package.
+
+### Architectural continuity
+
+MB-008 implements independent resource
+scope authorization within the approved
+deterministic governance architecture.
+
+The approved Modular Monolith architecture
+remains unchanged.
+
+Implemented scope levels:
+
+- global.
+- project.
+- module.
+
+The module scope level represents an
+exact project and module association.
+
+No organization or department registry
+was introduced.
+
+The implementation preserves independent
+authentication, permission authorization,
+scope authorization and domain governance
+responsibilities.
+
+The configured Project Owner receives
+an explicit trusted global scope assignment.
+
+The protected decision service enforces
+permission and scope independently.
+
+Repository retrieval, counting and approval
+operations enforce authorized resource
+predicates.
+
+Transactional approval preserves the
+existing decision and governance event
+atomicity requirements.
+
+### MB-008 implementation stages
+
+| Stage | Subject | Status |
+|---|---|---|
+| 01 | Existing Scope and Resource Audit | Complete |
+| 02 | Scope Architecture Definition | Complete |
+| 03 | Scope Policy Architecture | Complete |
+| 04 | Contract and Impact Analysis | Complete |
+| 05 | Authorized Implementation | Complete |
+| 06 | Positive and Negative Verification | Complete |
+| 07 | Regression and Persistence | Complete |
+| 08 | Documentation and Closure | In progress |
+
+Completed stages: 7/8.
+
+Stage completion progress: 87.5%.
+
+Stage 08 completion requires final
+documentation review and authorized
+repository operations.
+
+### Technical implementation scope
+
+Modified implementation files: 3.
+
+New implementation files: 5.
+
+Total implementation files: 8.
+
+The implementation did not introduce:
+
+- New HTTP endpoint paths.
+- Public decision service signature changes.
+- Database schema migrations.
+- New software dependencies.
+- Additional runtime database privileges.
+- Gemini integration.
+
+Internal repository contracts were
+extended to enforce explicit scope grants.
+
+The existing application error contract
+was extended with SCOPE_DENIED.
+
+### Technical verification evidence
+
+| Verification | Reported result |
+|---|---|
+| Stage 06 - Positive and Negative Verification | 259/259 |
+| Stage 07 - Regression and Persistence | 297/297 |
+| Combined principal acceptance criteria | 556/556 |
+| Deterministic identity regression | 69/69 |
+| Deterministic scope regression | 122/122 |
+| Transactional rollback regression | 18/18 |
+| Concurrent approval regression | 17/17 |
+| Authenticated API recovery | 47/47 |
+| Final implementation inspection | 17/17 |
+| TypeScript no-emit verification | PASS |
+
+The individual regression results are
+included in the Stage 07 aggregate.
+
+They must not be added again to the
+combined principal verification total.
+
+The combined 556/556 result includes
+automated assertions and manual
+operational acceptance criteria.
+
+It does not represent 556 independent
+automated test cases.
+
+Supplementary inspections and operational
+recovery evidence remain separately
+classified.
+
+Repeated verification must not inflate
+historical acceptance totals.
+
+### Persistence and operational evidence
+
+The recorded verification established
+selected-record persistence across an
+effective backend restart.
+
+Observed database totals after the
+authorized persistent verification:
+
+- project_decisions: 14.
+- project_governance_events: 8.
+
+Four selected decisions and two
+governance events were independently
+inspected before and after restart.
+
+The selected records were preserved.
+
+Authenticated API recovery completed
+47/47 acceptance criteria.
+
+These results do not establish complete
+database integrity or production security
+certification.
+
+The persistent verification authorizations
+were consumed.
+
+No additional persistent verification
+operation is authorized by this update.
+
+### Documentary memory expansion
+
+The authorized documentation scope
+includes nine additional architectural
+decision records:
+
+D-024 through D-032.
+
+It also includes thirteen additional
+operational experience records:
+
+E-028 through E-040.
+
+The resulting documentary memory contains:
+
+| Record category | Previous | Current |
+|---|---|---|
+| Architectural decisions | 23 | 32 |
+| Operational experiences | 27 | 40 |
+| Combined documentary records | 50 | 72 |
+
+The records remain version-controlled
+documentary memory.
+
+They do not establish implementation
+of the future Memory Manager.
+
+They must not be automatically imported
+into MongoDB.
+
+### Stage 08 documentation scope
+
+Documentation authorization:
+
+DOC-AUTH-001.
+
+Authorized document modifications:
+
+- docs/README.md
+- docs/architecture/01-SYSTEM-ARCHITECTURE.md
+- docs/architecture/03-API-REFERENCE.md
+- docs/governance/03-SECURITY-AND-AUTHORIZATION.md
+- docs/memory/01-PROJECT-DECISIONS.md
+- docs/memory/02-PROJECT-EXPERIENCES.md
+- docs/roadmap/02-MIGRATION-BACKLOG.md
+
+Authorized new documents:
+
+- docs/testing/04-SCOPE-AUTHORIZATION-VERIFICATION.md
+- docs/checkpoints/007-2026-12-09.md
+
+Total authorized documentation files: 9.
+
+Combined implementation and documentation
+scope: 17 files.
+
+Expected final working tree scope:
+
+- Modified tracked files: 10.
+- New files: 7.
+
+The final repository scope remains
+subject to verification.
+
+Documentation authorization does not
+authorize additional code changes,
+database writes, commits, pushes
+or merges.
+
+### Current and projected roadmap progress
+
+The following table distinguishes
+current completed work packages from
+the projected state after effective
+MB-008 closure.
+
+| Scope | Current | After MB-008 closure |
+|---|---|---|
+| Phase 00 | 3/3 - 100% | 3/3 - 100% |
+| Phase 01 | 4/7 - 57.1% | 5/7 - 71.4% |
+| Milestone 01 | 7/20 - 35.0% | 8/20 - 40.0% |
+| Global roadmap | 7/36 - 19.4% | 8/36 - 22.2% |
+
+The projected values are conditional.
+
+They must not be recorded as completed
+progress before formal MB-008 closure.
+
+Milestone 01 in this table refers to
+the architectural migration milestone.
+
+It must not be confused with a separate
+strategic or calendar-based milestone.
+
+The migration backlog retains its
+original 36 work packages.
+
+No work package is added, removed
+or reordered by this update.
+
+### Remaining Phase 01 work packages
+
+| Work package | Subject | Current status |
+|---|---|---|
+| MB-008 | Scope Authorization Policies | Documentation and closure in progress |
+| MB-009 | Persistent Action Approvals | Pending |
+| MB-010 | Revocation and Emergency Stop | Pending |
+
+MB-009 becomes the next planned work
+package after effective MB-008 closure.
+
+Its implementation requires independent
+analysis, scope definition and authorization.
+
+MB-010 remains pending.
+
+Neither work package is authorized
+by this documentation update.
+
+### Known limitations and pending capabilities
+
+The current implementation does not
+establish:
+
+- Persistent identity management.
+- Operational restricted actor authentication.
+- Operational agent authentication.
+- Persistent scope assignment management.
+- Organization or department scope enforcement.
+- Persistent action approvals.
+- Immediate revocation.
+- Emergency stop mechanisms.
+- Production security certification.
+
+Restricted scope verification used
+controlled service and repository
+contexts.
+
+Transaction callback authorization loss
+was verified through simulation.
+
+Actual driver-triggered retry with
+changing authority was not demonstrated.
+
+Collection retrieval and counting do
+not establish concurrent snapshot
+consistency.
+
+The observed Mongoose deprecation
+warning remains a future maintenance
+consideration.
+
+The cause of the unsuccessful normal
+development server shutdown remains
+undetermined.
+
+The controlled operational recovery
+was verified.
+
+These observations do not authorize
+additional implementation changes.
+
+### Resource and cost boundaries
+
+- No new Gemini integration.
+- No Gemini API calls through CPIS.
+- Direct Gemini API cost: USD 0.00.
+- No new dependencies.
+- No database schema migration.
+- No additional runtime database privileges.
+- No merge into main.
+
+Infrastructure and external service
+costs were not independently measured.
+
+ChatGPT-assisted GitHub and MongoDB
+Atlas consultation supported the
+verification and documentation process.
+
+These connectors are not implemented
+CPIS Engine integrations.
+
+### Formal closure prerequisites
+
+MB-008 formal closure remains subject to:
+
+1. Completion of authorized documentation.
+2. Final implementation and documentation review.
+3. Verification of the exact repository scope.
+4. Resolution of any blocking discrepancies.
+5. Explicit authorization for repository writes.
+6. Controlled commit and remote synchronization.
+7. Verification of the synchronized repository state.
+8. Formal work package closure.
+
+No commit identifier is assigned
+before the corresponding commit exists.
+
+No remote synchronization is claimed
+before independent verification.
+
+The projected roadmap progress becomes
+effective only after the applicable
+closure conditions are satisfied.
+
+### Evidence references
+
+- [Scope Authorization Verification](../testing/04-SCOPE-AUTHORIZATION-VERIFICATION.md)
+- [System Architecture](../architecture/01-SYSTEM-ARCHITECTURE.md)
+- [API Reference](../architecture/03-API-REFERENCE.md)
+- [Security and Authorization](../governance/03-SECURITY-AND-AUTHORIZATION.md)
+- [Project Decisions](../memory/01-PROJECT-DECISIONS.md)
+- [Project Experiences](../memory/02-PROJECT-EXPERIENCES.md)
+
+The operational checkpoint 007 and
+documentation index update remain
+planned Stage 08 deliverables.
+
+Formal MB-008 closure remains pending.
