@@ -847,3 +847,602 @@ authorize additional code changes,
 database writes, paid LLM execution
 or implementation of future work
 packages.
+
+## Formal closure record - CPIS-CHG-005 / MB-008
+
+Operational date: 2026-12-10.
+
+Documentation authorization: DOC-AUTH-002.
+
+Impact classification: L2.
+
+This section records the operational state during
+formal MB-008 closure preparation.
+
+It provides the latest documentary entry point
+for this change and preserves all earlier sections
+as historical records.
+
+It does not independently establish effective
+formal work package closure.
+
+### Current operational disposition
+
+| Dimension | Status at preparation |
+|---|---|
+| MB-008 technical implementation | Complete |
+| Stage 06 verification | Complete |
+| Stage 07 regression and persistence | Complete |
+| Implementation documentation | Complete |
+| Implementation commit and publication | Verified |
+| DOC008A evidence consolidation | Complete |
+| DOC008B closure scope and authorization | Complete |
+| DOC008C.1 preflight | Complete |
+| DOC008C.2 verification document | Accepted |
+| DOC008C.3 migration backlog | Accepted |
+| DOC008C.4 checkpoint creation | Accepted |
+| DOC008C.5 README update | In progress |
+| DOC008C.6 execution consolidation | Pending |
+| DOC008D consolidated verification | Pending |
+| DOC008E controlled closure commit and push | Pending |
+| DOC008F effective formal closure | Pending |
+
+MB-008 implements deterministic scope authorization
+for the Project Decisions resource.
+
+Global, project and module scope boundaries
+are supported within the declared implementation.
+
+Permission and scope enforcement remain independent.
+
+Trusted scope assignment, default-deny evaluation,
+resource isolation, scope-constrained queries and
+transactional scope reevaluation were implemented.
+
+Persistent action approvals, operational restricted
+actor authentication, agent authentication,
+immediate revocation and emergency stop mechanisms
+remain unestablished capabilities.
+
+Technical completion must not be confused with
+effective formal work package closure.
+
+### Latest checkpoint and context entry point
+
+Latest prepared and individually accepted checkpoint:
+
+[Checkpoint 008 - 2026-12-10](checkpoints/008-2026-12-10.md)
+
+Checkpoint classification:
+
+Formal closure preparation and operational continuity.
+
+Checkpoint 008 contains 18 principal sections
+and 751 lines.
+
+Its individual acceptance completed 57/57
+operational and semantic criteria.
+
+Verified checkpoint SHA-256:
+
+a0275c01d94ec73ca26de46b00d6c743ffa34db1f6c99fac618b64b96bc264b6
+
+The checkpoint records:
+
+- Project identity and architectural authority.
+- Verified implementation and repository evidence.
+- Consolidated verification results.
+- Documentary and operational memory boundaries.
+- Complete accepted residual risk register.
+- Explicit Project Owner authorization declarations.
+- Context integrity and selective retrieval guidance.
+- Resource and cost boundaries.
+- Current and conditional roadmap progress.
+- Strategic milestone continuity.
+- Effective closure conditions.
+- Next authorized operational activity.
+
+Previous checkpoint:
+
+[Checkpoint 007 - 2026-12-09](checkpoints/007-2026-12-09.md)
+
+Checkpoint 007 remains a protected historical
+reference and has not been modified.
+
+Checkpoint 008 does not replace the approved
+architectural foundation or governance documentation.
+
+Neither checkpoint guarantees that a future
+repository, runtime or authorization state
+remains unchanged.
+
+### Verified repository baseline
+
+Repository:
+
+iavideogeneratorbyleon-ux/cpis
+
+Local repository root:
+
+/Users/leonsuarez/Desktop/cpis
+
+Authorized branch:
+
+feature/governance-audit-trail
+
+Upstream:
+
+origin/feature/governance-audit-trail
+
+Verified implementation commit:
+
+f9be89f35d510bbefd09f2b5446827111ff3c08f
+
+Previous implementation baseline:
+
+5cb58279ba09b88802c1718143929329fffd1368
+
+Implementation commit message:
+
+feat(governance): implement scope authorization policies
+
+| Implementation scope | Files | Insertions | Deletions |
+|---|---:|---:|---:|
+| Technical | 8 | 2068 | 38 |
+| Documentary | 9 | 5541 | 0 |
+| Total | 17 | 7609 | 38 |
+
+The implementation commit was created and
+published under independent authorizations.
+
+Local HEAD, the tracking reference and actual
+remote branch were reconciled successfully.
+
+The closure preflight repeated that reconciliation.
+
+These observations remain historical evidence
+at their respective verification times.
+
+The current closure documentation scope is
+separate from the 17-file implementation commit.
+
+| Authorized closure document | Operation |
+|---|---|
+| docs/README.md | Append-only |
+| docs/roadmap/02-MIGRATION-BACKLOG.md | Append-only |
+| docs/testing/04-SCOPE-AUTHORIZATION-VERIFICATION.md | Append-only |
+| docs/checkpoints/008-2026-12-10.md | Create-only |
+
+The closure scope permits exactly three modified
+tracked documents and one new document.
+
+The baseline contains 25 versioned Markdown files.
+
+The expected inventory after the authorized
+closure changes is 26 Markdown files.
+
+Actual final inventory and repository scope
+remain subject to consolidated verification.
+
+No functional code change is authorized.
+
+No future closure commit SHA is assigned
+before the corresponding commit exists.
+
+### Verification and closure evidence
+
+Primary verification reference:
+
+[Scope Authorization Verification](testing/04-SCOPE-AUTHORIZATION-VERIFICATION.md)
+
+| Verification activity | Criteria | Result |
+|---|---:|---|
+| Stage 06 | 259/259 | PASS |
+| Stage 07 | 297/297 | PASS |
+| Principal historical aggregate | 556/556 | PASS |
+| Final identity regression | 69/69 | PASS |
+| Final scope regression | 122/122 | PASS |
+| Final deterministic regression aggregate | 191/191 | PASS |
+| DOC007 final quality gate | 56/56 | PASS |
+| DOC008A evidence consolidation | 112/112 | PASS |
+| DOC008B closure scope and authorization | 94/94 | PASS |
+| DOC008C.1 preflight | 28/28 | PASS |
+| DOC008C.2 verification document acceptance | 38/38 | PASS |
+| DOC008C.3 migration backlog acceptance | 42/42 | PASS |
+| DOC008C.4 checkpoint acceptance | 57/57 | PASS |
+
+The principal aggregate includes automated
+assertions and manual operational criteria.
+
+It does not represent 556 independent
+automated test cases.
+
+Supplementary aggregates may overlap and
+must not be added to the principal total.
+
+Simulated authorization reevaluation during
+transaction retry was verified.
+
+Actual driver-triggered retry with changing
+authority was not demonstrated.
+
+Historical verification does not constitute
+complete production security certification.
+
+The formal closure quality gates remain:
+
+| Gate | Criteria | Status |
+|---|---:|---|
+| CG-01 - Preflight | 10 | PASS |
+| CG-02 - Documentary Integrity | 12 | Pending |
+| CG-03 - Semantic Integrity | 14 | Pending |
+| CG-04 - Context Integrity | 14 | Pending |
+| CG-05 - Governance and Risk Acceptance | 8 | Pending |
+| CG-06 - Controlled Git Synchronization | 10 | Pending |
+| CG-07 - Effective Closure and Handoff | 8 | Pending |
+| Total | 76 | 10 satisfied |
+
+Individual document acceptance does not replace
+the consolidated closure quality gates.
+
+Every mandatory criterion must be satisfied.
+
+### Documentary memory and residual risks
+
+| Documentary memory | Records |
+|---|---:|
+| Architectural decisions | 32 |
+| Operational experiences | 40 |
+| Total | 72 |
+
+MB-008 contributed decisions D-024 through D-032
+and experiences E-028 through E-040.
+
+Primary memory references:
+
+- [Project Decisions](memory/01-PROJECT-DECISIONS.md)
+- [Project Experiences](memory/02-PROJECT-EXPERIENCES.md)
+
+The current authorization does not permit
+new decision or experience entries.
+
+Documentary memory remains distinct from
+operational MongoDB persistence.
+
+Historical independent database observations
+recorded 14 project_decisions and
+8 project_governance_events.
+
+The collection totals were obtained through
+separate queries and do not establish
+concurrent snapshot consistency.
+
+The complete residual risk register is
+preserved in section 10 of Checkpoint 008.
+
+| Impact | Accepted limitations |
+|---|---:|
+| High | 4 |
+| Medium | 14 |
+| Low | 5 |
+| Total | 23 |
+
+The Project Owner explicitly accepted all
+23 reconciled residual limitations.
+
+The original Spanish acceptance declaration
+is preserved in section 11 of Checkpoint 008.
+
+Acceptance permits continuation toward closure
+under the established restrictions.
+
+It does not declare the risks resolved,
+certify production security or authorize
+additional operations.
+
+The four high-impact limitations concern:
+
+- Restricted actor authentication.
+- Persistent action approvals.
+- Revocation and Emergency Stop.
+- Production security.
+
+Real restricted actor or agent access must
+not be enabled on the assumption that
+these security capabilities already exist.
+
+Risk treatment targets remain subject
+to independent planning and authorization.
+
+### Current and conditional roadmap progress
+
+Primary operational roadmap:
+
+[Migration Backlog](roadmap/02-MIGRATION-BACKLOG.md)
+
+| Scope | Current | Conditional after MB-008 closure |
+|---|---|---|
+| Phase 00 | 3/3 - 100% | 3/3 - 100% |
+| Phase 01 | 4/7 - 57.1% | 5/7 - 71.4% |
+| Architectural Milestone 01 | 7/20 - 35.0% | 8/20 - 40.0% |
+| Global roadmap | 7/36 - 19.4% | 8/36 - 22.2% |
+
+The conditional values do not represent
+completed work package progress.
+
+The original 36 work packages remain unchanged.
+
+MB-009 - Persistent Action Approvals remains
+the next planned work package after
+effective MB-008 closure.
+
+MB-010 - Revocation and Emergency Stop
+remains planned.
+
+Neither implementation is authorized
+by this documentation update.
+
+The architectural migration milestone
+remains distinct from the strategic
+operational context milestone.
+
+The recorded strategic target date is
+2026-12-20.
+
+Its objectives concern governance, memory,
+documentation, checkpoints, roles, selective
+retrieval, Context Packages and controlled
+manual assistant collaboration.
+
+Strategic objectives and acceptance conditions
+must be independently reconciled against
+the approved strategic plan.
+
+No strategic completion percentage is
+established by this document.
+
+### Selective context retrieval
+
+The documentation index is the initial
+navigation point for resumed development.
+
+The recommended manual retrieval sequence is:
+
+1. Identify the latest applicable operational record.
+2. Read the latest applicable checkpoint.
+3. Reconcile live repository and authorization state.
+4. Identify the active task and acceptance criteria.
+5. Retrieve only relevant supporting documents.
+6. Expand retrieval when verified context is insufficient.
+7. Stop retrieval when sufficient context exists.
+
+| Context requirement | Primary reference |
+|---|---|
+| Project identity and responsibility | Foundation and checkpoint |
+| Vision and objectives | Architectural Vision 2.0 |
+| Architecture and approved decisions | System Architecture and Project Decisions |
+| Change control | Change Control Mode |
+| Roadmap phase | Migration Backlog |
+| Priority strategic milestone | Checkpoint and approved strategic plan |
+| Repository state | Checkpoint and live Git inspection |
+| Latest checkpoint | Documentation index |
+| Active task and acceptance criteria | Checkpoint and verification document |
+| Technical conventions | System Architecture and API Reference |
+| Verification evidence | Relevant verification document |
+| Errors and limitations | Checkpoint and Project Experiences |
+| Security and resource boundaries | Governance documentation and checkpoint |
+| Next authorized activity | Checkpoint and current owner authorization |
+
+Supporting architectural and governance references:
+
+- [CPIS Foundation](00-CPIS-FOUNDATION.md)
+- [Architectural Vision 2.0](architecture/05-ARCHITECTURAL-VISION-2.0.md)
+- [System Architecture](architecture/01-SYSTEM-ARCHITECTURE.md)
+- [Database Architecture](architecture/02-DATABASE-ARCHITECTURE.md)
+- [API Reference](architecture/03-API-REFERENCE.md)
+- [Change Control Mode](governance/01-CHANGE-CONTROL-MODE.md)
+- [Security and Authorization](governance/03-SECURITY-AND-AUTHORIZATION.md)
+
+Relevant source code and actual operational
+evidence must be inspected when required.
+
+A reference does not independently establish
+that its contents have been recovered,
+verified or remain applicable.
+
+The consolidated 14-criterion Context Integrity
+gate remains pending.
+
+The retrieval procedure is manual.
+
+It does not establish an implemented
+Context Manager, automated retrieval system
+or operational Context Package generator.
+
+Manual assistant collaboration does not
+constitute autonomous CPIS Engine execution.
+
+Mandatory governance context must not be
+omitted merely to reduce retrieval size.
+
+Unverified assumptions must remain distinct
+from observed and verified evidence.
+
+Relevant discrepancies require the affected
+operation to stop until reconciliation.
+
+### Governance and authorization boundaries
+
+The Project Owner retains authority over
+objectives, architecture, permissions,
+consequential changes and resource limits.
+
+| Authorization | Status at preparation |
+|---|---|
+| DOC-AUTH-001 | Consumed |
+| GIT-AUTH-001 | Consumed and verified |
+| GIT-AUTH-002 | Consumed and verified |
+| DOC-AUTH-002 | In execution |
+| GIT-AUTH-003 | Pending |
+| GIT-AUTH-004 | Pending |
+| CLOSE-AUTH-001 | Pending |
+| GIT-AUTH-005 | Pending |
+| GIT-AUTH-006 | Pending |
+
+Pending authorization identifiers do not
+represent granted execution authority.
+
+The original DOC-AUTH-002 declaration
+is preserved in section 9 of Checkpoint 008.
+
+The authorization is limited to the
+four declared documentation paths.
+
+Consumed authorizations must not be reused.
+
+The current authorization does not permit:
+
+- Functional implementation changes.
+- Additional documentary memory entries.
+- Git staging or commit.
+- Git push or merge.
+- Tag creation or publication.
+- Tag replacement or deletion.
+- Database mutations or fixture cleanup.
+- Autonomous agent execution.
+- Direct Gemini API consumption.
+
+Historical documents must not silently
+override newer applicable approved decisions.
+
+Implementation observations do not
+independently authorize architecture changes.
+
+Assistant proposals require applicable
+Project Owner approval.
+
+Connector availability does not grant
+additional tool or external system authority.
+
+Secrets must not be included in
+documentary memory or context packages.
+
+### Resource and cost boundaries
+
+Recorded direct Gemini API cost through CPIS:
+
+USD 0.00.
+
+No direct Gemini execution through CPIS
+was required for the recorded MB-008
+verification and closure preparation.
+
+No new software dependency was introduced.
+
+No database schema migration was introduced.
+
+No additional runtime database privilege
+was introduced by MB-008.
+
+Infrastructure and external service costs
+were not independently measured.
+
+ChatGPT usage is distinct from
+CPIS provider execution.
+
+ChatGPT-assisted GitHub and MongoDB Atlas
+consultation supported verification
+and documentation.
+
+The connectors were used for read-only
+consultation within the declared scope.
+
+Their effective write permissions
+were not independently audited.
+
+They are not implemented CPIS Engine
+integrations.
+
+The deterministic-first and cost-awareness
+principles remain applicable.
+
+### Effective closure and operational continuation
+
+The Project Owner approved the use of
+an annotated Git tag as the persistent
+MB-008 closure receipt.
+
+Approved tag name:
+
+cpis-mb-008-closed
+
+The tag must reference the exact verified
+closure documentation commit.
+
+The approved mechanism does not authorize
+tag creation or publication.
+
+The tag name was available locally and
+remotely during the closure preflight.
+
+Availability must be verified again
+before the corresponding operations.
+
+The required operational sequence is:
+
+1. Complete and verify the authorized README update.
+2. Consolidate DOC008C execution evidence.
+3. Perform DOC008D consolidated verification.
+4. Resolve any blocking discrepancies.
+5. Obtain GIT-AUTH-003 before staging and commit.
+6. Verify exact staged and committed document bytes.
+7. Obtain GIT-AUTH-004 before branch publication.
+8. Verify local, tracking and actual remote references.
+9. Obtain conditional CLOSE-AUTH-001.
+10. Obtain GIT-AUTH-005 before annotated tag creation.
+11. Verify the local tag object and target.
+12. Obtain GIT-AUTH-006 before tag publication.
+13. Verify the actual remote tag object and peeled target.
+14. Establish effective closure only after all mandatory
+    closure criteria and authorizations are satisfied.
+
+The tag is not cryptographically signed.
+
+Tag protection and absolute reference
+immutability have not been established.
+
+The tag message cannot attest to its
+own future successful publication.
+
+No future commit identifier or remote
+publication result is invented in advance.
+
+No force push, merge, tag replacement
+or destructive recovery is authorized.
+
+At preparation, the immediate authorized
+activity is completion and verification
+of DOC008C.5.
+
+After successful README acceptance,
+the next authorized activity is:
+
+DOC008C.6 - Authorized Documentation
+Execution Consolidation.
+
+No Git write operation is authorized
+by this documentation record.
+
+MB-009 remains the next planned work
+package, not the next authorized
+implementation activity.
+
+Future assistants must reconcile the
+actual repository state, applicable
+evidence and current owner authorizations
+before continuing.
+
+Effective formal MB-008 closure: Pending.
+
+This record preserves operational continuity
+without granting additional execution authority.
