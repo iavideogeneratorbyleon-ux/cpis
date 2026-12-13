@@ -1316,9 +1316,11 @@ MB-008 formal closure remains pending.
 
 | Item | Technical disposition | Formal disposition |
 |---|---|---|
-| MB-009 | Action Approval service and transactional persistence implemented and verified in the reviewed scope. | OPEN. Authorized repository integration and explicit closure acceptance are pending. |
-| SEC-02 | Persistent action approval treatment verified in the MB-009 service and isolated local database scenarios. | Formal disposition pending MB-009 closure review. |
+| MB-009 | Action Approval service and transactional persistence implemented and verified at `084e3a7ecbb9e24cc9aaefa48a06e7936805e168`. | CLOSED within the accepted scope on 2026-12-13 under MB009-REMOTE-AUTH-017. |
+| SEC-02 | Persistent action approval treatment accepted for the verified service boundary and isolated local database scenarios. | Residual operational security risk remains outside that boundary. This closure does not establish production readiness or close broader risk. |
 
-See the [MB-009 verification record](../testing/05-ACTION-APPROVAL-VERIFICATION.md)
-for the exact verified baseline and limitations. Earlier planning tables
-retain their recorded dispositions. This entry does not close any risk.
+See the [formal closure record](../README.md#formal-closure-record--mb-009)
+for the current disposition and the
+[historical verification record](../testing/05-ACTION-APPROVAL-VERIFICATION.md)
+for the exact baseline and limitations. Earlier planning tables retain
+their recorded dispositions.

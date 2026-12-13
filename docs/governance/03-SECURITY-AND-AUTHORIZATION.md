@@ -1162,8 +1162,27 @@ with one audit event in the same transaction. The local live race
 measured two contenders and a subsequent denial. A controlled failure
 after audit insertion confirmed rollback of both changes.
 
-This updates the MB-009 treatment evidence for SEC-02. Formal closure,
-operational restricted actor authentication, revocation, emergency
-stop, production readiness, and additional execution surfaces remain
-unresolved or outside scope. See the
-[MB-009 verification record](../testing/05-ACTION-APPROVAL-VERIFICATION.md).
+## MB-009 formal security acceptance
+
+Technical Direction accepted the verified service scope at
+`084e3a7ecbb9e24cc9aaefa48a06e7936805e168`. The Owner approved
+formal MB-009 closure on 2026-12-13 under MB009-REMOTE-AUTH-017.
+MB-009 is CLOSED within that accepted scope.
+
+SEC-02 treatment covers persistent approvals at the service boundary,
+trusted identity and resource scope, fingerprint integrity, atomic
+state and audit writes, single-use consumption, and database-clock
+expiration in the reviewed scenarios. CPIS-FIND-009-001 was resolved
+and verified offline. The live functional run confirmed the normal
+consumption path, a two-contender race, and controlled rollback.
+
+Residual operational risks remain. Restricted actor cases were partly
+exercised offline. Operational restricted actor authentication,
+revocation under MB-010, emergency stop, HTTP endpoints, and additional
+execution surfaces are outside this acceptance. Failover, load or
+scalability, deterministic live retry injection, and production readiness
+were not verified. No unrelated security finding was closed.
+
+See the [formal closure record](../README.md#formal-closure-record--mb-009)
+and the [historical verification record](../testing/05-ACTION-APPROVAL-VERIFICATION.md).
+The historical record preserves its pre-closure disposition and hashes.

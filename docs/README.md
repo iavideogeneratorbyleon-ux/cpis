@@ -1447,9 +1447,9 @@ Effective formal MB-008 closure: Pending.
 This record preserves operational continuity
 without granting additional execution authority.
 
-## MB-009 implementation and verification
+## MB-009 implementation and verification — historical
 
-MB-009 is OPEN. Technical Direction accepted the Action Approval
+At this verification checkpoint, MB-009 was OPEN. Technical Direction accepted the Action Approval
 service, persistence, and verification scope. Repository integration
 and explicit closure acceptance remain pending.
 
@@ -1463,3 +1463,48 @@ Accepted principal evidence totals 1,209/1,209 assertions, comprising
 cleanup assertions. Cleanup left zero fixture documents. The dedicated
 local MongoDB process was stopped. The verification record identifies
 the archived evidence, remaining recovery-retention risk, and limits.
+
+## Formal closure record — MB-009
+
+Closure date: 2026-12-13 (America/New_York).
+Task: MB009-REMOTE-FINAL-001. Impact classification: L2.
+Owner approval: MB009-REMOTE-AUTH-017.
+Technical Direction accepted MB009-REMOTE-GIT-001-R1 and the reviewed
+Action Approval Service Layer implementation and verification scope.
+
+| Dimension | Current disposition |
+|---|---|
+| MB-009 | CLOSED within the accepted technical scope |
+| Accepted local implementation baseline | `084e3a7ecbb9e24cc9aaefa48a06e7936805e168` |
+| Central offline verification | 1,149/1,149 |
+| Isolated live functional verification | 56/56 |
+| Controlled cleanup | 4/4, zero remaining fixtures |
+| Principal verification total | 1,209/1,209 |
+| Documentation controls | V01–V15, 15/15 |
+| Implementation integration controls | G01–G15, 15/15 |
+| Dedicated MongoDB shutdown | PASS |
+| Remote publication | Pending separate authorization |
+
+Closure covers the domain lifecycle, deterministic v1 fingerprint,
+persistent JSON and scope integrity, trusted identity and permissions,
+service operations, transactional state and audit, conditional single
+use, database-clock expiration, and the isolated live verification and
+cleanup. CPIS-FIND-009-001 was resolved through synchronous validated
+payload capture and verified by the central retry and mutation checks.
+
+The [verification record](testing/05-ACTION-APPROVAL-VERIFICATION.md)
+and [hash inventory](testing/evidence/MB-009/SHA256SUMS.txt) preserve the
+historical implementation evidence. Its OPEN status describes that
+earlier baseline. This closure record establishes the current status.
+The [roadmap](roadmap/02-MIGRATION-BACKLOG.md) and
+[security record](governance/03-SECURITY-AND-AUTHORIZATION.md) describe
+the accepted SEC-02 treatment and residual scope.
+
+The local evidence provides no production readiness certification,
+failover, load or scalability verification, or deterministic live retry
+injection. Restricted actor cases were partly verified offline.
+Operational restricted actor authentication, revocation under MB-010,
+emergency stop, HTTP endpoints, and additional execution surfaces
+remain outside the verified scope. Original recovery artifacts and the
+review diff still depend on temporary storage. Closure does not accept
+unrelated risks or grant publication authority.
