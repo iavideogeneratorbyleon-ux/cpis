@@ -1446,3 +1446,20 @@ Effective formal MB-008 closure: Pending.
 
 This record preserves operational continuity
 without granting additional execution authority.
+
+## MB-009 implementation and verification
+
+MB-009 is OPEN. Technical Direction accepted the Action Approval
+service, persistence, and verification scope. Repository integration
+and explicit closure acceptance remain pending.
+
+The verified central working tree is on `feature/governance-audit-trail`
+at HEAD `c7e66f63d41e5829ff50461ea5ed58c0711b270a`, with the transferred
+types and service files identified by SHA-256 in the
+[verification record](testing/05-ACTION-APPROVAL-VERIFICATION.md).
+
+Accepted principal evidence totals 1,209/1,209 assertions, comprising
+1,149 central offline checks, 56 live functional assertions, and four
+cleanup assertions. Cleanup left zero fixture documents. The dedicated
+local MongoDB process was stopped. The verification record identifies
+the archived evidence, remaining recovery-retention risk, and limits.

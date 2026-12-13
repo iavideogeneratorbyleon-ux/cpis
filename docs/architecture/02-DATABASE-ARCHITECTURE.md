@@ -265,3 +265,30 @@ No schema changes are authorized by this document.
 - docs/testing/02-SECURITY-VERIFICATION.md
 - CPIS-CHG-004: identity and authorization verification.
 - docs/testing/03-IDENTITY-AND-AUTHORIZATION-VERIFICATION.md
+
+## MB-009 Action Approval persistence
+
+| Collection | Indexes verified on the isolated target |
+|---|---|
+| `project_action_approvals` | `_id_` |
+| `project_action_approval_events` | `_id_`, `approvalId_1_occurredAt_-1`, `project_1_occurredAt_-1` |
+
+The event indexes are `{ approvalId: 1, occurredAt: -1 }` and
+`{ project: 1, occurredAt: -1 }`. The verified collections had no TTL
+index. Approval transitions and append-only audit inserts use the same
+session and transaction. The database clock applies `expiresAt > $$NOW`
+to non-expiration transitions and `expiresAt <= $$NOW` to expiration.
+One live two-contender race produced one consumption and one conflict.
+
+Verification used an authenticated single-member local replica set
+bound to loopback. The Runner had find, insert, update, and listIndexes
+on approvals and find, insert, and listIndexes on events. The separately
+authorized Cleaner had find, remove, and listIndexes on both collections.
+These permissions describe only the isolated verification target.
+
+Cleanup deleted exactly seventeen manifest-owned documents in one
+transaction and preserved both collections and indexes. Shutdown sent
+SIGTERM to the verified dedicated process. A restart changes the process
+pin and requires authorized re-enrollment. Old manifests require
+separate reconciliation before reuse. See the
+[verification record](../testing/05-ACTION-APPROVAL-VERIFICATION.md).

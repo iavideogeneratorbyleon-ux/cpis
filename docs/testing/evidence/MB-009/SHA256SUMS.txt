@@ -1,0 +1,13 @@
+# Archived MB-009 evidence and verified baseline; paths relative to repository root.
+213abafeb106e41bb2773f45cb9faa10408dabab8e577759311ef909a2fc1457  AGENTS.md
+47bfd7440ff8102f186896b568f8e5699827af437d06964f1e59e5f748ffed21  server/src/types/actionApproval.types.ts
+829e728e22d820d31c23fce2b9e4bd2e42a40ce813835f577bffb8a8c9fbe2a7  server/src/services/actionApproval.service.ts
+0466873923d659f7f4649f805287f01965dfe4b2288d0ae7c0760ce49ebc0af9  docs/testing/evidence/MB-009/live-verification.cjs
+652f4f7a1c4636627668925e7e0da5926f4a043f465b3baccea14ee01d4a71e5  docs/testing/evidence/MB-009/fixture-manifest.jsonl
+f38406331f3dccecf76e97c53ee5023da83f7880a42984315faeda314cfa34cd  docs/testing/05-ACTION-APPROVAL-VERIFICATION.md
+# Externally retained recovery and review artifacts; absolute paths, not archived.
+# 1ae06f3d7b458e1aca1d65ef6b2ca1aa453039ceb7a549ad0d5ba924194d4ef4  /private/tmp/cpis-MB009-REMOTE-INT-002-02ukh1bs/destination-F1-original.ts
+# 47bfd7440ff8102f186896b568f8e5699827af437d06964f1e59e5f748ffed21  /private/tmp/cpis-MB009-REMOTE-INT-002-02ukh1bs/source-F1.ts
+# 829e728e22d820d31c23fce2b9e4bd2e42a40ce813835f577bffb8a8c9fbe2a7  /private/tmp/cpis-MB009-REMOTE-INT-002-02ukh1bs/source-F2.ts
+# ecf9debde406eae798911ed4de2b842c7a115713ff2a5a1c233f50ee99869455  /private/tmp/cpis-mb009-local-rs009/review/DB-002-to-DB-003.diff
+# The archive copies match the original temporary harness and manifest bytes.

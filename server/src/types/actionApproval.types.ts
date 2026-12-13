@@ -49,3 +49,20 @@ export interface ActionApprovalData extends CreateActionApprovalData {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface RequestActionApprovalInput {
+  project: string;
+  module: string;
+  action: string;
+  parameters: Record<string, unknown>;
+  impact: ImpactLevel;
+  reason: string;
+  expiresInSeconds?: number;
+}
+
+export interface ConsumeActionApprovalInput {
+  project: string;
+  module: string;
+  action: string;
+  parameters: Record<string, unknown>;
+}

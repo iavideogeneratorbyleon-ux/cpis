@@ -1142,3 +1142,28 @@ Related documentation:
 Formal MB-008 closure remains subject to
 documentation review and authorized
 repository operations.
+
+## MB-009 verified authorization scope
+
+The Action Approval service enforces operation permissions and exact
+resource scope with trusted context. It derives requester identity
+server-side. The verified rules deny self-approval, constrain
+cancellation to the requester or an authorized Owner, and require the
+requester's exact ID and actor type for consumption.
+
+CPIS-FIND-009-001 was resolved by synchronously taking a validated,
+isolated payload snapshot before asynchronous work. Retries revalidate
+identity and resource state against the same payload. Malformed payload
+errors stay behind resource authorization. The service independently
+recomputes the persisted and supplied v1 fingerprints.
+
+The verified conditional update permits one successful consumption,
+with one audit event in the same transaction. The local live race
+measured two contenders and a subsequent denial. A controlled failure
+after audit insertion confirmed rollback of both changes.
+
+This updates the MB-009 treatment evidence for SEC-02. Formal closure,
+operational restricted actor authentication, revocation, emergency
+stop, production readiness, and additional execution surfaces remain
+unresolved or outside scope. See the
+[MB-009 verification record](../testing/05-ACTION-APPROVAL-VERIFICATION.md).

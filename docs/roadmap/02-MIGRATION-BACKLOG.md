@@ -1311,3 +1311,14 @@ closure evidence chain.
 
 Until that chain is complete,
 MB-008 formal closure remains pending.
+
+## Current Phase 01 disposition — MB-009
+
+| Item | Technical disposition | Formal disposition |
+|---|---|---|
+| MB-009 | Action Approval service and transactional persistence implemented and verified in the reviewed scope. | OPEN. Authorized repository integration and explicit closure acceptance are pending. |
+| SEC-02 | Persistent action approval treatment verified in the MB-009 service and isolated local database scenarios. | Formal disposition pending MB-009 closure review. |
+
+See the [MB-009 verification record](../testing/05-ACTION-APPROVAL-VERIFICATION.md)
+for the exact verified baseline and limitations. Earlier planning tables
+retain their recorded dispositions. This entry does not close any risk.

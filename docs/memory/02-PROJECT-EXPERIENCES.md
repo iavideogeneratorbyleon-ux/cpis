@@ -1470,3 +1470,103 @@ Supporting evidence:
 The dedicated MB-008 verification document
 and operational checkpoint remain planned
 deliverables of Stage 08.
+
+## MB-009 verification and remote operations experiences
+
+### E-041 - Consumption payload stability
+
+Source: MB009-REMOTE-INT-001 and MB009-TP-B.3-R2.
+
+Context: Caller-owned nested data could change after invocation.
+
+Verification: Suspended lookup and retry probes changed the payload
+seen by the original service. Synchronous validated copying fixed
+the issue. The central R2 targeted suite passed 204 assertions.
+
+Reusable lesson: Validate before copying untrusted data. Capture
+before awaiting, and preserve resource authorization precedence.
+
+Limitations: Mutation and forced retry were verified offline.
+
+Status: Verified as CPIS-FIND-009-001.
+
+### E-042 - Loader-dependent verification bindings
+
+Source: MB009-REMOTE-INT-002 and MB009-REMOTE-INT-003.
+
+Context: A focused scope assertion failed after a loader change.
+
+Verification: The tsx export rejected the substitution, so the scoped
+fixture never reached the policy. Under the in-memory CommonJS loader
+the actual policy received the foreign grant and denied the resource.
+The unchanged harness then passed. A later tsx probe confirmed that
+the actual service could reach a substituted audit repository method.
+
+Reusable lesson: Observe the binding consumed by the real policy or
+service, including both allow and deny outcomes where applicable.
+
+Limitations: The results apply to the tested imports and loaders.
+
+Status: Verified loader-induced false negative.
+
+### E-043 - Isolated authenticated verification and cleanup
+
+Source: MB009-REMOTE-DB-003 through MB009-REMOTE-DB-005.
+
+Context: Live verification needed transactions and disposable fixtures.
+
+Verification: A pinned loopback replica set used separate least-privilege
+Runner and Cleaner identities. A completed manifest tied twelve events
+to five approvals. The Cleaner removed those exact records in one
+transaction. Both collections and their indexes remained intact.
+
+Reusable lesson: Separate application writes from cleanup privileges.
+Require exact fixture ownership and reconcile the manifest before deletion.
+
+Limitations: A single local member does not measure failover or load.
+
+Status: Verified on the isolated target.
+
+### E-044 - Dedicated MongoDB process lifecycle
+
+Source: MB009-REMOTE-DB-003 and MB009-REMOTE-CLOSE-001.
+
+Context: The first startup stopped before a PID or log was produced.
+
+Verification: A keyfile check found non-standard Base64 characters.
+The first startup diagnostic was unavailable. A subsequent run confirmed
+that MongoDB rejected processManagement.fork on macOS. Standard Base64
+key material and an externally detached native launch supported readiness.
+During shutdown, an extra lsof file-descriptor field caused a fail-closed
+stop before signaling. Comparing PID and endpoint fields resolved it.
+
+Reusable lesson: Verify executable, UID, dedicated configuration, and
+listener before signaling. Treat a restarted process pin as a new
+enrollment and preserve prior manifests for reconciliation.
+
+Limitations: This result applies to the tested MongoDB build and Mac.
+
+Status: Verified, with the first startup cause unconfirmed.
+
+### E-045 - Scoped mobile operations and evidence retention
+
+Source: MB009-REMOTE-INT-002, MB009-REMOTE-DB-004,
+MB009-REMOTE-DB-005, and MB009-REMOTE-CLOSE-001.
+
+Context: The Owner operated remotely from an iPhone.
+
+Verification: One-time native approvals scoped central transfer,
+live verification, cleanup, and verified shutdown. The evidence
+record preserves the reviewed harness and synthetic manifest without
+credential material.
+
+Reusable lesson: Separate Owner authorization from native approval.
+Deliver copyable evidence and archive approved artifacts before
+temporary paths expire.
+
+Limitations: Recovery copies and the original review diff still
+depend on temporary retention. No publication was performed.
+
+Status: Verified remote workflow. Further recovery retention is proposed.
+
+Supporting evidence: [MB-009 verification](../testing/05-ACTION-APPROVAL-VERIFICATION.md).

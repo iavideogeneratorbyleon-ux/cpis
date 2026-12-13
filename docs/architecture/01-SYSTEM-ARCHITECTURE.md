@@ -695,3 +695,27 @@ References:
 Formal MB-008 closure remains subject to
 documentation review and authorized
 repository operations.
+
+## MB-009 Action Approval service
+
+`server/src/services/actionApproval.service.ts` exposes request,
+getById, approve, reject, cancel, and consume as service operations.
+The service uses trusted identity, operation permissions, and resource
+scope. Reads do not mutate records. Request fixes expiry and fingerprint
+before transaction retries.
+
+Consume captures validated input synchronously before the first await.
+Each transaction attempt uses that private snapshot, reloads the
+approval, and rechecks authorization. Stored and candidate fingerprints
+are calculated independently. Deferred payload errors preserve scoped
+lookup and resource authorization precedence.
+
+Lifecycle updates and audit inserts share a transaction. Conditional
+state matching enforces single use. The database clock decides expiration
+eligibility, and a recorded expiration commits with its event before
+the service surfaces the conflict.
+
+The reviewed scope ends at the service boundary. HTTP endpoints,
+underlying action execution, operational restricted actor authentication,
+revocation, and emergency stop remain outside the verified implementation.
+See [MB-009 verification](../testing/05-ACTION-APPROVAL-VERIFICATION.md).
