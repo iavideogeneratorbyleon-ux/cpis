@@ -1324,3 +1324,37 @@ for the current disposition and the
 [historical verification record](../testing/05-ACTION-APPROVAL-VERIFICATION.md)
 for the exact baseline and limitations. Earlier planning tables retain
 their recorded dispositions.
+
+## Current operational disposition - Checkpoint 009
+
+Date: 2026-12-13.
+
+Reference: [Operational Checkpoint 009](../checkpoints/009-2026-12-13.md).
+
+| Scope | Current disposition |
+|---|---|
+| MB-001 through MB-009 | CLOSED |
+| MB-010 | NOT STARTED |
+| MB-011 through MB-036 | Pending |
+| F00 | 3/3 - 100% |
+| F01 | 6/7 - 85.7% |
+| Global architectural roadmap | 9/36 - 25% |
+| First milestone architectural scope | 9/20 - 45% |
+
+MB-009 formal closure and publication are
+established at the verified development baseline:
+
+`6da74ccd09a8900cfbd56a60af9a97e322ec1388`
+
+Earlier planning tables and closure conditions
+remain preserved as historical records.
+
+The strategic milestone completion indicator
+requires independent evaluation and must not
+be inferred from architectural package counts.
+
+MB-010 is the next planned functional work
+package, not an authorized implementation task.
+
+No additional Git operation or functional
+implementation is authorized by this record.

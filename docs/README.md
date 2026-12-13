@@ -1508,3 +1508,30 @@ emergency stop, HTTP endpoints, and additional execution surfaces
 remain outside the verified scope. Original recovery artifacts and the
 review diff still depend on temporary storage. Closure does not accept
 unrelated risks or grant publication authority.
+
+## Current operational checkpoint - 009
+
+Date: 2026-12-13.
+
+See [Operational Checkpoint 009](checkpoints/009-2026-12-13.md).
+
+MB-009 remains CLOSED within its accepted scope.
+
+Publication task MB009-PUBLICATION-001-R1
+completed successfully under
+MB009-PUBLICATION-AUTH-001.
+
+The verified published development baseline is:
+
+`6da74ccd09a8900cfbd56a60af9a97e322ec1388`
+
+The publication authorization is consumed.
+
+The preceding pending-publication statement
+describes the historical closure baseline.
+
+MB-010 remains NOT STARTED and requires
+separate implementation authorization.
+
+Checkpoint documentation does not grant
+additional execution authority.
