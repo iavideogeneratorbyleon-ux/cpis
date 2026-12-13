@@ -1,3 +1,5 @@
+import { isWellFormedPersistentString } from "./persistentData.policy.js";
+
 
 import type {
   ResourceScope,
@@ -42,7 +44,7 @@ export function isValidScopeName(
   value: unknown
 ): value is string {
   return (
-    typeof value === "string" &&
+    isWellFormedPersistentString(value) &&
     value.length > 0 &&
     value === value.trim() &&
     !value.includes("*")

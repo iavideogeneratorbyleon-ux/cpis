@@ -2,6 +2,11 @@ import { createHash } from "node:crypto";
 import { types } from "node:util";
 import type { CreateActionApprovalData } from "../types/actionApproval.types.js";
 
+import {
+  isBsonCompatibleParameterKey,
+  isWellFormedPersistentString,
+} from "./persistentData.policy.js";
+
 const VERSION = "v1";
 const MAX_PARAMETER_BYTES = 16 * 1024;
 const MAX_PARAMETER_DEPTH = 8;
@@ -48,6 +53,9 @@ function canonicalParameters(parameters: unknown): string {
   }
 
   function write(value: unknown, depth: number): void {
+    if (typeof value === "string" && !isWellFormedPersistentString(value)) {
+      throw new TypeError("Malformed Unicode in JSON string");
+    }
     if (value === null || typeof value === "boolean" || typeof value === "string") {
       append(JSON.stringify(value));
       return;
@@ -86,7 +94,7 @@ function canonicalParameters(parameters: unknown): string {
         throw new TypeError("Unsupported JSON object");
       }
       const keys = Reflect.ownKeys(value).map((key) => {
-        if (typeof key !== "string" || UNSAFE_KEYS.has(key)) {
+        if (!isBsonCompatibleParameterKey(key) || UNSAFE_KEYS.has(key)) {
           throw new TypeError("Unsafe JSON object key");
         }
         return key;
@@ -120,8 +128,8 @@ export function createActionFingerprint(input: ActionFingerprintInput): string {
   ];
 
   const members = fields.map(([key, value]) => {
-    if (typeof value !== "string") {
-      throw new TypeError("Action fingerprint fields must be strings");
+    if (!isWellFormedPersistentString(value)) {
+      throw new TypeError("Action fingerprint fields must be well-formed strings");
     }
     return JSON.stringify(key) + ":" + JSON.stringify(value);
   });
