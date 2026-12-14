@@ -7,7 +7,8 @@ export type ActionApprovalEventAction =
   | "action_approval_rejected"
   | "action_approval_cancelled"
   | "action_approval_expired"
-  | "action_approval_consumed";
+  | "action_approval_consumed"
+  | "action_approval_revoked";
 
 export interface ActionApprovalEventData {
   approvalId: Types.ObjectId;

@@ -9,7 +9,7 @@ export function canTransitionActionApproval(
       return toStatus === "approved" || toStatus === "rejected" ||
         toStatus === "cancelled" || toStatus === "expired";
     case "approved":
-      return toStatus === "consumed" || toStatus === "expired";
+      return toStatus === "consumed" || toStatus === "expired" || toStatus === "revoked";
     default:
       return false;
   }

@@ -1,0 +1,108 @@
+{
+  "label": "cpis_mb010_a_rs001",
+  "replicaSet": "cpis_mb010_a_rs001",
+  "replicaId": "6b1f28d4ac8629b92a8c06ad",
+  "endpoint": "127.0.0.1:50694",
+  "database": "cpis",
+  "authSource": "admin",
+  "binary": "/usr/local/Cellar/mongodb-community/8.2.2/bin/mongod",
+  "binaryVersion": "8.2.2",
+  "binarySha256": "8a51e09a930279b1feb49b6badae34d28a635c13c2c79f03102e53300bfe8460",
+  "config": "/private/tmp/cpis-mb010-a-rs001/config/mongod.yml",
+  "configSha256": "4bfd07e309b2bdc81cf0ff9c3dee0f47e2c96044e2ce8d75b815e0ee2a82d320",
+  "data": "/private/tmp/cpis-mb010-a-rs001/data",
+  "dev": 16777221,
+  "ino": 133183727,
+  "pid": 89215,
+  "start": "Sun Dec 13 18:21:45 2026",
+  "uid": 501,
+  "processId": "6b1f288aac8629b92a8c06a6",
+  "indexes": {
+    "project_action_approvals": [
+      {
+        "v": 2,
+        "key": {
+          "_id": 1
+        },
+        "name": "_id_"
+      }
+    ],
+    "project_action_approval_events": [
+      {
+        "v": 2,
+        "key": {
+          "_id": 1
+        },
+        "name": "_id_"
+      },
+      {
+        "v": 2,
+        "key": {
+          "approvalId": 1,
+          "occurredAt": -1
+        },
+        "name": "approvalId_1_occurredAt_-1"
+      },
+      {
+        "v": 2,
+        "key": {
+          "project": 1,
+          "occurredAt": -1
+        },
+        "name": "project_1_occurredAt_-1"
+      }
+    ]
+  },
+  "users": {
+    "runner": "mb010_a_runner",
+    "cleaner": "mb010_a_cleaner"
+  },
+  "perms": {
+    "runner": [
+      [
+        "find",
+        "insert",
+        "update",
+        "listIndexes"
+      ],
+      [
+        "find",
+        "insert",
+        "listIndexes"
+      ]
+    ],
+    "cleaner": [
+      [
+        "find",
+        "remove",
+        "listIndexes"
+      ],
+      [
+        "find",
+        "remove",
+        "listIndexes"
+      ]
+    ]
+  },
+  "counts": [
+    0,
+    0
+  ],
+  "clockSkewMs": 0,
+  "rssKiB": 88480,
+  "rootKiB": 1136,
+  "sourceHashes": {
+    "AGENTS.md": "213abafeb106e41bb2773f45cb9faa10408dabab8e577759311ef909a2fc1457",
+    "server/src/governance/actionApprovalAuthorization.policy.ts": "522c19b4087091e5e337dbd16bf3ab341b6d649d44244505112547c1010cdf72",
+    "server/src/governance/actionApprovalTransition.policy.ts": "9463da2abc6d2b9a8ffbe1fd98b7a0b9d8338710d510c3973180f5e442d89174",
+    "server/src/governance/permissionRegistry.ts": "39d69e08ecf4b9928a7e008c6caba24665d945121f152cea481a39ee9bc7c307",
+    "server/src/models/actionApproval.model.ts": "9984502ffc2b0cfbe3754aec5d87a74323309226401618bedf810d6b3cf151ac",
+    "server/src/models/actionApprovalEvent.model.ts": "24902247abc686ace1b885f42aba6f27f47d68c972edda91d67852fb71833f99",
+    "server/src/repositories/actionApproval.repository.ts": "a53eb2678c1bbf7f279ac922c0587483d7cfd8b12d52dd98588386c8d6926c33",
+    "server/src/scripts/verifyActionApprovals.ts": "ba03e6e84afd057cf89f84483170403a703f42ef3642b7258bcb0d4b80671945",
+    "server/src/services/actionApproval.service.ts": "f68e8d3078c72023204edfd4775fa945b16d2ebc59816d028d685f60b0ba13eb",
+    "server/src/types/actionApproval.types.ts": "8cd9ada60aace0da7fada70771110a4891efe376b0dcae83e108ae4e4403d8c9",
+    "server/src/types/actionApprovalEvent.types.ts": "55f10b8f850c3ccd0f4ce632ea2f5e40a567c8711785c3b5558024844a8f7aab",
+    "server/src/types/identity.types.ts": "95cf479b9bf446a163036413254cfff0ad591557ca4d555ae0ff36de184b6980"
+  }
+}

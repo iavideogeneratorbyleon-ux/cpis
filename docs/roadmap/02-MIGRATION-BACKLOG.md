@@ -1358,3 +1358,14 @@ package, not an authorized implementation task.
 
 No additional Git operation or functional
 implementation is authorized by this record.
+
+## Current Phase 01 disposition — MB010-A
+
+| Scope | Current disposition |
+| --- | --- |
+| MB010-A — Action Approval Revocation | Implemented and verified in the assigned worktree. Formal integration and closure pending. |
+| MB-010 and SEC-03 | Open. Persistent identity revocation, emergency stop, and integrated security enforcement remain outside the verified MB010-A scope. |
+
+The [MB010-A verification record](../testing/06-ACTION-APPROVAL-REVOCATION-VERIFICATION.md)
+records the accepted evidence and remaining conditions. Earlier planning
+and checkpoint entries retain their historical dispositions.

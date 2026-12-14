@@ -20,7 +20,8 @@ export type ActionApprovalOperation =
   | "approve"
   | "reject"
   | "cancel"
-  | "consume";
+  | "consume"
+  | "revoke";
 
 const OPERATION_PERMISSIONS: Readonly<
   Record<ActionApprovalOperation, Permission>
@@ -31,6 +32,7 @@ const OPERATION_PERMISSIONS: Readonly<
   reject: "action_approval:reject",
   cancel: "action_approval:cancel",
   consume: "action_approval:consume",
+  revoke: "action_approval:revoke",
 });
 
 function resolveOperationPermission(
@@ -140,6 +142,7 @@ export function assertActionApprovalResourceAuthorization(
     case "read":
     case "request":
     case "reject":
+    case "revoke":
       return identity;
 
     case "approve":

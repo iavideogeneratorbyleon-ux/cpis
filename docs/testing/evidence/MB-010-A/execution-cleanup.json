@@ -1,0 +1,20 @@
+{
+  "task": "MB010-A",
+  "mode": "CLEANUP",
+  "pin": "fc681300eef7a9aa663b60fe8c39da500e7c4e9b2a967b256418fe5b1d84c95d",
+  "artifact": "4835548edae854f56e409486c468beda805cf1a6827714c751b5e3d9e31f252f",
+  "authorization": "MB010-A-DB-AUTH-007",
+  "manifestSha256": "870b7d386379bc494338994fc10f0f7a94cbfe18812b949b97236683aba7b36d",
+  "priorLive": {
+    "manifest": "870b7d386379bc494338994fc10f0f7a94cbfe18812b949b97236683aba7b36d",
+    "harness": "f3deceab0664d732f017387a83c130e175d4ed37227ee0a7ae32d9f388004bdb",
+    "completion": "teardown-complete",
+    "observedExitCode": 0
+  },
+  "priorRestart": {
+    "task": "MB010-A-DB-PERSIST-001-R1",
+    "authorization": "MB010-A-DB-AUTH-004",
+    "permit": "29924109e2223c94f4eeaea56a9d3bfeda3311ab5509c3d3a549fb7a194adade",
+    "observedExitCode": 0
+  }
+}

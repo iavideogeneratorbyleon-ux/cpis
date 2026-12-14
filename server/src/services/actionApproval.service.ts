@@ -41,11 +41,12 @@ const TRANSITIONS = {
   reject: { fromStatus: "pending", toStatus: "rejected", timestamp: "rejectedAt" },
   cancel: { fromStatus: "pending", toStatus: "cancelled", timestamp: "cancelledAt" },
   consume: { fromStatus: "approved", toStatus: "consumed", timestamp: "consumedAt" },
+  revoke: { fromStatus: "approved", toStatus: "revoked", timestamp: "revokedAt" },
 } as const;
 
 type ApprovalId = string | Types.ObjectId;
 type Mutation =
-  | { operation: "approve" | "reject" | "cancel" }
+  | { operation: "approve" | "reject" | "cancel" | "revoke" }
   | { operation: "consume"; input: ConsumeActionApprovalInput };
 
 function invalidInput(message: string): never {
@@ -317,6 +318,10 @@ export const actionApprovalService = {
 
   cancel(id: ApprovalId, context: AuthorizationContext): Promise<ActionApprovalData> {
     return mutate(id, { operation: "cancel" }, context);
+  },
+
+  revoke(id: ApprovalId, context: AuthorizationContext): Promise<ActionApprovalData> {
+    return mutate(id, { operation: "revoke" }, context);
   },
 
   consume(id: ApprovalId, input: ConsumeActionApprovalInput, context: AuthorizationContext): Promise<ActionApprovalData> {

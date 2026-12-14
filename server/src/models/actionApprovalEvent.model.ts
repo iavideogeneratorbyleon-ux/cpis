@@ -14,6 +14,7 @@ const EVENT_STATUS: Record<ActionApprovalEventAction, ActionApprovalStatus> = {
   action_approval_cancelled: "cancelled",
   action_approval_expired: "expired",
   action_approval_consumed: "consumed",
+  action_approval_revoked: "revoked",
 };
 
 const immutableString = { type: String, required: true, immutable: true };

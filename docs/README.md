@@ -1535,3 +1535,9 @@ separate implementation authorization.
 
 Checkpoint documentation does not grant
 additional execution authority.
+
+## MB010-A — Action Approval Revocation
+
+MB010-A is verified in the assigned development worktree and remains
+pending formal integration and closure. See the [verification record
+and evidence inventory](testing/06-ACTION-APPROVAL-REVOCATION-VERIFICATION.md).

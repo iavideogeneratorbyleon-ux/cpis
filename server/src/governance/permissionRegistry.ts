@@ -22,6 +22,7 @@ const ROLE_PERMISSIONS: Readonly<
     "action_approval:reject",
     "action_approval:cancel",
     "action_approval:consume",
+    "action_approval:revoke",
   ] as const),
 
   decision_contributor: Object.freeze([

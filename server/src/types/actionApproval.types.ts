@@ -8,7 +8,8 @@ export type ActionApprovalStatus =
   | "rejected"
   | "cancelled"
   | "expired"
-  | "consumed";
+  | "consumed"
+  | "revoked";
 
 export type ActionApprovalJsonValue =
   | null
@@ -42,10 +43,12 @@ export interface ActionApprovalData extends CreateActionApprovalData {
   rejectedBy?: string;
   cancelledBy?: string;
   consumedBy?: string;
+  revokedBy?: string;
   approvedAt?: Date;
   rejectedAt?: Date;
   cancelledAt?: Date;
   consumedAt?: Date;
+  revokedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }

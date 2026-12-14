@@ -19,7 +19,7 @@ export type ActionApprovalTransitionInput = {
   expectedActionFingerprint: string;
 } & (
   | { fromStatus: "pending"; toStatus: "approved" | "rejected" | "cancelled"; actorId: string }
-  | { fromStatus: "approved"; toStatus: "consumed"; actorId: string }
+  | { fromStatus: "approved"; toStatus: "consumed" | "revoked"; actorId: string }
   | { fromStatus: "pending" | "approved"; toStatus: "expired" }
 );
 
@@ -34,6 +34,7 @@ const LIFECYCLE_FIELDS = {
   rejected: ["rejectedBy", "rejectedAt"],
   cancelled: ["cancelledBy", "cancelledAt"],
   consumed: ["consumedBy", "consumedAt"],
+  revoked: ["revokedBy", "revokedAt"],
 } as const;
 
 export const actionApprovalRepository: ActionApprovalRepository = {

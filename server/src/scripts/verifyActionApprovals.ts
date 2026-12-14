@@ -1,6 +1,20 @@
 import nodeAssert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { Types } from "mongoose";
+import { mock } from "node:test";
+import mongoose, { Types, type ClientSession } from "mongoose";
+
+import { scopeAuthorizationPolicy } from "../governance/scopeAuthorization.policy.js";
+import { ActionApproval } from "../models/actionApproval.model.js";
+import { ActionApprovalEvent } from "../models/actionApprovalEvent.model.js";
+import {
+  actionApprovalRepository,
+  type ActionApprovalTransitionInput,
+} from "../repositories/actionApproval.repository.js";
+import { actionApprovalEventRepository } from "../repositories/actionApprovalEvent.repository.js";
+import { buildScopeQuery } from "../repositories/projectDecisionScope.query.js";
+import { actionApprovalService } from "../services/actionApproval.service.js";
+import type { CreateActionApprovalEventData } from "../types/actionApprovalEvent.types.js";
+import type { ScopeGrants } from "../types/scope.types.js";
 
 import {
   assertActionApprovalPermission,
@@ -117,18 +131,20 @@ runGroup("VER-D01", "Complete lifecycle transition matrix, including invalid sta
     "cancelled",
     "expired",
     "consumed",
+    "revoked",
   ];
 
   const allowedTargets: Record<ActionApprovalStatus, readonly ActionApprovalStatus[]> = {
     pending: ["approved", "rejected", "cancelled", "expired"],
-    approved: ["consumed", "expired"],
+    approved: ["consumed", "expired", "revoked"],
     rejected: [],
     cancelled: [],
     expired: [],
     consumed: [],
+    revoked: [],
   };
 
-  check("6x6 lifecycle transition matrix matches policy", () => {
+  check("7x7 lifecycle transition matrix matches policy", () => {
     for (const fromStatus of statuses) {
       for (const toStatus of statuses) {
         const expected = allowedTargets[fromStatus].includes(toStatus);
@@ -420,8 +436,8 @@ runGroup("VER-D12", "Explicit action allowlist and unknown action denial", () =>
   });
 });
 
-// VER-D13 — All six Action Approval permissions across existing roles.
-runGroup("VER-D13", "All six Action Approval permissions across existing roles", () => {
+// VER-D13 — All seven Action Approval permissions across existing roles.
+runGroup("VER-D13", "All seven Action Approval permissions across existing roles", () => {
   const actionPermissions: readonly Permission[] = [
     "action_approval:read",
     "action_approval:request",
@@ -429,9 +445,12 @@ runGroup("VER-D13", "All six Action Approval permissions across existing roles",
     "action_approval:reject",
     "action_approval:cancel",
     "action_approval:consume",
+    "action_approval:revoke",
   ];
 
-  check("project_owner has all 6 action_approval permissions", () => {
+  assert.equal(isKnownPermission("action_approval:revoke"), true);
+
+  check("project_owner has all 7 action_approval permissions", () => {
     for (const perm of actionPermissions) {
       assert.equal(roleHasPermission("project_owner", perm), true);
     }
@@ -580,22 +599,28 @@ runGroup("PDI-03", "Scope validation and exact grant semantics", () => {
   }), false);
 });
 
-function withOwner(fn: (context: AuthorizationContext) => void): void {
+function createOwnerContext(actorId = "cpis-tést-owner"): AuthorizationContext {
   const key = "a".repeat(64);
   const savedId = process.env.CPIS_OWNER_ID;
   const savedKey = process.env.CPIS_OWNER_API_KEY;
-  let context: AuthorizationContext | undefined;
   try {
-    process.env.CPIS_OWNER_ID = "cpis-tést-owner";
+    process.env.CPIS_OWNER_ID = actorId;
     process.env.CPIS_OWNER_API_KEY = key;
-    context = authenticateOwner(key);
-    fn(context);
+    return authenticateOwner(key);
   } finally {
-    if (context) invalidateAuthorizationContext(context);
     if (savedId === undefined) delete process.env.CPIS_OWNER_ID;
     else process.env.CPIS_OWNER_ID = savedId;
     if (savedKey === undefined) delete process.env.CPIS_OWNER_API_KEY;
     else process.env.CPIS_OWNER_API_KEY = savedKey;
+  }
+}
+
+function withOwner(fn: (context: AuthorizationContext) => void): void {
+  const context = createOwnerContext();
+  try {
+    fn(context);
+  } finally {
+    invalidateAuthorizationContext(context);
   }
 }
 
@@ -635,6 +660,7 @@ const operationPermissions = [
   ["reject", "action_approval:reject"],
   ["cancel", "action_approval:cancel"],
   ["consume", "action_approval:consume"],
+  ["revoke", "action_approval:revoke"],
 ] as const satisfies readonly (readonly [ActionApprovalOperation, Permission])[];
 
 runGroup("AUTH-01", "Actual permission mappings and invalid operation denial", () => {
@@ -729,10 +755,429 @@ runGroup("AUTH-03", "Requester branches with simulated permission dependency", (
   });
 });
 
-console.log("\n=== Verification Summary ===");
-console.log(`Groups: ${passedGroups}/${totalGroups} passed (${failedGroups} failed)`);
-console.log(`Assertions: ${passedAssertions}/${totalAssertions} passed (${failedAssertions} failed)`);
-
-if (failedGroups > 0 || failedAssertions > 0) {
-  process.exitCode = 1;
+function revocationFixture(
+  status: ActionApprovalStatus = "approved",
+  expiresAt = new Date("2030-01-01T00:01:00Z"),
+): ActionApprovalData {
+  return {
+    ...approvalFixture({ expiresAt, parameters: { nested: [1, "é"] } }),
+    status,
+  };
 }
+
+function expectServiceError(error: unknown, status: number, code: string): boolean {
+  return error instanceof AppError && error.statusCode === status && error.code === code;
+}
+
+async function rejectsService(
+  operation: () => Promise<unknown>, status: number, code: string,
+): Promise<void> {
+  await asyncAssertion(() => nodeAssert.rejects(operation, (error: unknown) =>
+    expectServiceError(error, status, code)));
+}
+
+async function asyncAssertion(fn: () => Promise<unknown>): Promise<void> {
+  totalAssertions++;
+  try {
+    await fn();
+    passedAssertions++;
+  } catch (error) {
+    failedAssertions++;
+    throw error;
+  }
+}
+
+async function runAsyncGroup(id: string, title: string, fn: () => Promise<void>): Promise<void> {
+  totalGroups++;
+  const start = totalAssertions;
+  console.log(`\n[${id}] ${title}`);
+  try {
+    await fn();
+    passedGroups++;
+    console.log(`PASS GROUP: ${id} (${totalAssertions - start} assertions)`);
+  } catch (error) {
+    failedGroups++;
+    console.error(`FAIL GROUP: ${id} ->`, error);
+  }
+}
+
+runGroup("REV-01", "Revoke uses the actual permission and resource policies", () => {
+  const approval = revocationFixture();
+  withOwner((context) => {
+    const other = { ...approval, requestedBy: "other-requester", requestedByType: "agent" } as const;
+    assert.equal(assertActionApprovalResourceAuthorization(context, "revoke", other).actorId, approval.requestedBy);
+    denies(() => assertActionApprovalResourceAuthorization(context, "revoke", {
+      ...other, module: "*",
+    }), 403, "SCOPE_DENIED");
+    invalidateAuthorizationContext(context);
+    denies(() => assertActionApprovalPermission(context, "revoke"), 401, "OWNER_UNAUTHORIZED");
+  });
+  for (const context of [undefined, {}]) {
+    // Exercise the runtime boundary without asserting that the input is a trusted context.
+    denies(() => Reflect.apply(assertActionApprovalPermission, undefined, [context, "revoke"]),
+      401, "OWNER_UNAUTHORIZED");
+  }
+});
+
+type VerificationCleanup = () => void | Promise<void>;
+
+async function withVerificationCleanup(
+  verify: (cleanup: VerificationCleanup[]) => Promise<void>,
+): Promise<void> {
+  const cleanup: VerificationCleanup[] = [];
+  const failures: unknown[] = [];
+  try {
+    await verify(cleanup);
+  } catch (error) {
+    failures.push(error);
+  }
+  for (const release of cleanup.reverse()) {
+    try {
+      await release();
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+  if (failures.length === 1) throw failures[0];
+  if (failures.length > 1) throw new AggregateError(failures, "Verification and cleanup failures");
+}
+
+async function verifyRevocationPersistence(): Promise<void> {
+  const approval = revocationFixture();
+  const timestamp = new Date("2030-01-01T00:00:00Z");
+  const actorId = "revocation-verifier";
+  const event = {
+    approvalId: approval._id, project: approval.project, module: approval.module,
+    action: "action_approval_revoked", actorId, fromStatus: "approved",
+    toStatus: "revoked", actionFingerprint: approval.actionFingerprint, occurredAt: timestamp,
+  } satisfies CreateActionApprovalEventData;
+  await asyncAssertion(() => new ActionApproval(approval).validate());
+  await asyncAssertion(() => new ActionApproval({
+    ...approval, status: "revoked", revokedBy: actorId, revokedAt: timestamp,
+  }).validate());
+  await asyncAssertion(() => new ActionApprovalEvent(event).validate());
+  for (const patch of [
+    { fromStatus: "pending" }, { fromStatus: "revoked" },
+    { fromStatus: "consumed" }, { fromStatus: null }, { toStatus: "consumed" },
+  ] as const) {
+    await asyncAssertion(() => nodeAssert.rejects(
+      new ActionApprovalEvent({ ...event, ...patch }).validate(), { name: "ValidationError" },
+    ));
+  }
+
+  await withVerificationCleanup(async cleanup => {
+    // Creating a driver client and session does not open a network connection.
+    const client = new mongoose.mongo.MongoClient("mongodb://127.0.0.1:27017");
+    cleanup.push(() => client.close());
+    const session = client.startSession();
+    cleanup.push(() => session.endSession());
+    const commands: unknown[][] = [];
+    const intercept = mock.method(ActionApproval.collection, "findOneAndUpdate", async (...args: unknown[]) => {
+      commands.push(args);
+      return null;
+    });
+    cleanup.push(() => intercept.mock.restore());
+    const grants: ScopeGrants = [{ level: "project", project: approval.project }];
+    const input = {
+      id: approval._id, grants, fromStatus: "approved", toStatus: "revoked", actorId,
+      expectedRequestedBy: approval.requestedBy, expectedRequestedByType: approval.requestedByType,
+      expectedActionFingerprint: approval.actionFingerprint,
+    } satisfies ActionApprovalTransitionInput;
+
+    await asyncAssertion(() => nodeAssert.rejects(
+      () => actionApprovalRepository.transition(input, session), /active transaction/,
+    ));
+    session.startTransaction();
+    await actionApprovalRepository.transition(input, session);
+    await actionApprovalRepository.transition({
+      ...input, toStatus: "consumed", actorId: approval.requestedBy,
+    }, session);
+
+    // Both production repository calls must reach the collection interception.
+    assert.equal(commands.length, 2);
+    const [filter, update, options] = commands[0];
+    assert.deepEqual(filter, commands[1][0]);
+    assert.deepEqual(filter, { $and: [
+      { _id: approval._id, status: "approved", requestedBy: approval.requestedBy,
+        requestedByType: approval.requestedByType, actionFingerprint: approval.actionFingerprint },
+      buildScopeQuery(grants),
+      { $expr: { $and: [
+        { $eq: [{ $type: "$expiresAt" }, "date"] },
+        { $gt: ["$expiresAt", "$$NOW"] },
+      ] } },
+    ] });
+    assert.deepEqual(update, {
+      $set: { status: "revoked", revokedBy: actorId },
+      $currentDate: { updatedAt: true, revokedAt: true },
+    });
+    assert.ok(options && typeof options === "object");
+    assert.equal("session" in options && options.session, session);
+    assert.deepEqual("collation" in options && options.collation, { locale: "simple" });
+  });
+}
+
+async function verifyRevocationService(
+  afterFirstHook?: (
+    context: AuthorizationContext, client: InstanceType<typeof mongoose.mongo.MongoClient>,
+    session: ClientSession,
+  ) => void,
+): Promise<void> {
+  await withVerificationCleanup(async cleanup => {
+    const timestamp = new Date("2030-01-01T00:00:00Z");
+    const context = createOwnerContext();
+    cleanup.push(() => invalidateAuthorizationContext(context));
+    const client = new mongoose.mongo.MongoClient("mongodb://127.0.0.1:27017");
+    cleanup.push(() => client.close());
+    const session = client.startSession();
+    cleanup.push(() => session.endSession());
+    const approval = revocationFixture();
+    let state = approval;
+    let staged = approval;
+    let events: CreateActionApprovalEventData[] = [];
+    let currentEvents: CreateActionApprovalEventData[] = [];
+    let writes: ActionApprovalTransitionInput[] = [];
+    let ended = 0;
+    let attempts = 0;
+    let grants: ScopeGrants = [{ level: "global" }];
+    let failAudit = false;
+    let retry: (() => void) | undefined;
+    let bypassLookupScope = false;
+    let beforeRead: (() => void) | undefined;
+    const sentinel = new Error("Simulated audit failure");
+    const restore = (hook: { mock: { restore(): void } }) => {
+      cleanup.push(() => hook.mock.restore());
+    };
+    restore(mock.method(mongoose, "startSession", async () => session));
+    afterFirstHook?.(context, client, session);
+    restore(mock.method(session, "endSession", async () => { ended++; }));
+    restore(mock.method(session, "withTransaction", async <T>(fn: (session: ClientSession) => Promise<T>) => {
+        for (;;) {
+          attempts++;
+          staged = state;
+          currentEvents = [];
+          const result = await fn(session);
+          if (retry) {
+            const onRetry = retry;
+            retry = undefined;
+            onRetry();
+            continue;
+          }
+          state = staged;
+          events.push(...currentEvents);
+          return result;
+        }
+    }));
+    restore(mock.method(scopeAuthorizationPolicy, "requireGrants", () => grants));
+    restore(mock.method(actionApprovalRepository, "findById", async (id: Types.ObjectId, scope: ScopeGrants, actual?: ClientSession) => {
+        nodeAssert.equal(actual, session);
+        await Promise.resolve();
+        beforeRead?.();
+        return id.equals(staged._id) && (bypassLookupScope || scopeGrantsAllowResource(scope, staged)) ? staged : null;
+    }));
+    restore(mock.method(actionApprovalRepository, "transition", async (input: ActionApprovalTransitionInput, actual: ClientSession) => {
+        nodeAssert.equal(actual, session);
+        writes.push(input);
+        const expired = staged.expiresAt <= timestamp;
+        if (input.fromStatus !== staged.status || expired !== (input.toStatus === "expired")) return null;
+        staged = { ...staged, status: input.toStatus, updatedAt: timestamp };
+        if (input.toStatus === "revoked") {
+          staged.revokedBy = input.actorId;
+          staged.revokedAt = timestamp;
+        } else if (input.toStatus === "consumed") {
+          staged.consumedBy = input.actorId;
+          staged.consumedAt = timestamp;
+        }
+        return staged;
+    }));
+    restore(mock.method(actionApprovalEventRepository, "create", async (event: CreateActionApprovalEventData, actual: ClientSession) => {
+        nodeAssert.equal(actual, session);
+        if (failAudit) throw sentinel;
+        currentEvents.push(event);
+        return event;
+    }));
+    const reset = (row = revocationFixture()) => {
+      state = row;
+      events = [];
+      writes = [];
+      grants = [{ level: "global" }];
+      failAudit = false;
+      retry = undefined;
+      beforeRead = undefined;
+      bypassLookupScope = false;
+    };
+    const revoke = () => actionApprovalService.revoke(approval._id, context);
+    const conflict = (fn: () => Promise<unknown>) =>
+      rejectsService(fn, 409, "ACTION_APPROVAL_STATE_CONFLICT");
+    const { project, module, action } = approval;
+    const matchingInput = { project, module, action, parameters: { nested: [1, "é"] } };
+    const consume = () => actionApprovalService.consume(approval._id, matchingInput, context);
+
+    await runAsyncGroup("REV-03", "Simulated persistence: revocation, visibility and terminal states", async () => {
+      const incumbent = revocationFixture();
+      reset({ ...incumbent, requestedBy: "different-requester", actionFingerprint: createActionFingerprint({
+        ...incumbent, requestedBy: "different-requester",
+      }) });
+      const fingerprint = state.actionFingerprint;
+      const result = await revoke();
+      assert.deepEqual([result.status, result.revokedBy, result.revokedAt, result.actionFingerprint],
+        ["revoked", "cpis-tést-owner", timestamp, fingerprint]);
+      assert.deepEqual(events, [{
+        approvalId: approval._id, project, module, action: "action_approval_revoked",
+        actorId: "cpis-tést-owner", fromStatus: "approved", toStatus: "revoked",
+        actionFingerprint: fingerprint, occurredAt: timestamp,
+      }]);
+      await conflict(revoke);
+      assert.equal(writes.length, 1);
+      assert.equal(events.length, 1);
+
+      reset(revocationFixture("revoked"));
+      await conflict(consume);
+      const reviewer = createOwnerContext("revocation-reviewer");
+      try {
+        await conflict(() => actionApprovalService.approve(approval._id, reviewer));
+      } finally {
+        invalidateAuthorizationContext(reviewer);
+      }
+      assert.deepEqual([writes.length, events.length, state.status], [0, 0, "revoked"]);
+      for (const status of ["pending", "rejected", "cancelled", "consumed", "expired"] as const) {
+        reset(revocationFixture(status));
+        await conflict(revoke);
+        assert.deepEqual([state.status, events.length], [status, 0]);
+      }
+
+      reset();
+      grants = [{ level: "project", project: "different-project" }];
+      await rejectsService(revoke, 404, "ACTION_APPROVAL_NOT_FOUND");
+      assert.deepEqual([writes.length, events.length], [0, 0]);
+    });
+
+    await runAsyncGroup("REV-06", "Post-lookup denial uses the actual resource policy", async () => {
+      const unauthorized = revocationFixture();
+      unauthorized.module = "*";
+      reset(unauthorized);
+      bypassLookupScope = true;
+      const scopeCheck = mock.method(scopeAuthorizationPolicy, "assertScope");
+      try {
+        await rejectsService(revoke, 403, "SCOPE_DENIED");
+        nodeAssert.equal(scopeCheck.mock.callCount(), 1);
+        assert.equal(scopeCheck.mock.calls[0].arguments[0], context);
+        assert.deepEqual(scopeCheck.mock.calls[0].arguments[1], {
+          project: unauthorized.project, module: "*",
+        });
+        assert.equal(writes.length, 0);
+        assert.deepEqual([currentEvents.length, events.length], [0, 0]);
+        assert.deepEqual(state, { ...revocationFixture(), module: "*" });
+      } finally {
+        scopeCheck.mock.restore();
+      }
+    });
+
+    await runAsyncGroup("REV-04", "Simulated persistence: expiration, audit failure and retry", async () => {
+      for (const from of ["approved", "pending"] as const) {
+        reset(revocationFixture(from, timestamp));
+        await conflict(revoke);
+        assert.equal(state.status, "expired");
+        assert.deepEqual(events.map(e => [e.action, e.fromStatus, e.toStatus]),
+          [["action_approval_expired", from, "expired"]]);
+      }
+      reset();
+      failAudit = true;
+      const beforeFailure = ended;
+      await asyncAssertion(() => nodeAssert.rejects(revoke, err => err === sentinel));
+      assert.deepEqual([state.status, events.length, ended], ["approved", 0, beforeFailure + 1]);
+
+      // Invalidate the genuine context between attempts; no new authorization is issued.
+      const retryContext = createOwnerContext();
+      try {
+        reset();
+        retry = () => invalidateAuthorizationContext(retryContext);
+        const beforeRetry = attempts;
+        await rejectsService(() => actionApprovalService.revoke(approval._id, retryContext), 401, "OWNER_UNAUTHORIZED");
+        assert.deepEqual([attempts - beforeRetry, writes.length, state.status, events.length],
+          [2, 1, "approved", 0]);
+      } finally {
+        invalidateAuthorizationContext(retryContext);
+      }
+    });
+
+    await runAsyncGroup("REV-05", "Consumption snapshot and fingerprint regression", async () => {
+      reset();
+      const changed = { ...matchingInput, parameters: { nested: [2, "é"] } };
+      beforeRead = () => { changed.parameters.nested[0] = 1; };
+      await conflict(() => actionApprovalService.consume(approval._id, changed, context));
+      assert.deepEqual([writes.length, events.length], [0, 0]);
+
+      reset();
+      state = { ...state, actionFingerprint: "v1:" + "0".repeat(64) };
+      await conflict(consume);
+      assert.deepEqual([writes.length, events.length], [0, 0]);
+
+      reset();
+      const captured = { ...matchingInput, parameters: { nested: [1, "é"] } };
+      retry = () => { captured.parameters.nested[0] = 2; };
+      const consumed = await actionApprovalService.consume(approval._id, captured, context);
+      assert.equal(consumed.status, "consumed");
+      assert.deepEqual(writes.map(w => w.expectedActionFingerprint),
+        [approval.actionFingerprint, approval.actionFingerprint]);
+      assert.deepEqual(events.map(e => e.action), ["action_approval_consumed"]);
+    });
+  });
+}
+
+async function verifyPartialSetupCleanup(): Promise<void> {
+  const sentinel = new Error("Controlled partial verification setup failure");
+  const originalStartSession = mongoose.startSession;
+  const observations: {
+    context?: AuthorizationContext;
+    session?: ClientSession;
+    closeCalls?: () => number;
+    connectCalls?: () => number;
+  } = {};
+  let restoreObservers = () => {};
+  try {
+    await asyncAssertion(() => nodeAssert.rejects(
+      () => verifyRevocationService((context, client, session) => {
+        observations.context = context;
+        observations.session = session;
+        const close = mock.method(client, "close");
+        restoreObservers = () => close.mock.restore();
+        const connect = mock.method(client, "connect", async () => {
+          throw new Error("Offline verifier must not connect");
+        });
+        restoreObservers = () => {
+          connect.mock.restore();
+          close.mock.restore();
+        };
+        observations.closeCalls = () => close.mock.callCount();
+        observations.connectCalls = () => connect.mock.callCount();
+        nodeAssert.notEqual(mongoose.startSession, originalStartSession);
+        nodeAssert.equal(assertActionApprovalPermission(context, "revoke").actorId, "cpis-tést-owner");
+        throw sentinel;
+      }),
+      error => error === sentinel,
+    ));
+    assert.equal(mongoose.startSession, originalStartSession);
+    assert.equal(observations.session?.hasEnded, true);
+    assert.equal(observations.closeCalls?.(), 1);
+    assert.equal(observations.connectCalls?.(), 0);
+    denies(() => assertActionApprovalPermission(observations.context!, "revoke"),
+      401, "OWNER_UNAUTHORIZED");
+  } finally {
+    restoreObservers();
+  }
+}
+
+async function finishVerification(): Promise<void> {
+  await runAsyncGroup("REV-02", "Revocation models and intercepted repository predicates", verifyRevocationPersistence);
+  await verifyRevocationService();
+  await runAsyncGroup("REV-07", "Partial setup failure releases offline resources", verifyPartialSetupCleanup);
+  console.log("\n=== Verification Summary ===");
+  console.log(`Groups: ${passedGroups}/${totalGroups} passed (${failedGroups} failed)`);
+  console.log(`Assertions: ${passedAssertions}/${totalAssertions} passed (${failedAssertions} failed)`);
+  if (failedGroups > 0 || failedAssertions > 0) process.exitCode = 1;
+}
+
+void finishVerification().catch(error => {
+  console.error("Verification stopped:", error);
+  process.exitCode = 1;
+});

@@ -7,7 +7,7 @@ import { ACTOR_TYPES } from "../types/identity.types.js";
 import { IMPACT_LEVELS } from "../types/projectDecision.types.js";
 
 export const ACTION_APPROVAL_STATUSES = [
-  "pending", "approved", "rejected", "cancelled", "expired", "consumed",
+  "pending", "approved", "rejected", "cancelled", "expired", "consumed", "revoked",
 ] as const;
 
 const immutableString = { type: String, required: true, immutable: true };
@@ -28,10 +28,12 @@ const actionApprovalSchema = new Schema<ActionApprovalData>({
   rejectedBy: actor,
   cancelledBy: actor,
   consumedBy: actor,
+  revokedBy: actor,
   approvedAt: Date,
   rejectedAt: Date,
   cancelledAt: Date,
   consumedAt: Date,
+  revokedAt: Date,
 }, {
   collection: "project_action_approvals",
   minimize: false,
