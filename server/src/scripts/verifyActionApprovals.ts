@@ -1,3 +1,4 @@
+import { withOfflineIdentitySecurity } from "./verifyIdentitySecurity.js";
 import nodeAssert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mock } from "node:test";
@@ -599,14 +600,14 @@ runGroup("PDI-03", "Scope validation and exact grant semantics", () => {
   }), false);
 });
 
-function createOwnerContext(actorId = "cpis-tést-owner"): AuthorizationContext {
+async function createOwnerContext(actorId = "cpis-tést-owner"): Promise<AuthorizationContext> {
   const key = "a".repeat(64);
   const savedId = process.env.CPIS_OWNER_ID;
   const savedKey = process.env.CPIS_OWNER_API_KEY;
   try {
     process.env.CPIS_OWNER_ID = actorId;
     process.env.CPIS_OWNER_API_KEY = key;
-    return authenticateOwner(key);
+    return await authenticateOwner(key);
   } finally {
     if (savedId === undefined) delete process.env.CPIS_OWNER_ID;
     else process.env.CPIS_OWNER_ID = savedId;
@@ -615,8 +616,8 @@ function createOwnerContext(actorId = "cpis-tést-owner"): AuthorizationContext 
   }
 }
 
-function withOwner(fn: (context: AuthorizationContext) => void): void {
-  const context = createOwnerContext();
+async function withOwner(fn: (context: AuthorizationContext) => void): Promise<void> {
+  const context = await createOwnerContext();
   try {
     fn(context);
   } finally {
@@ -653,6 +654,8 @@ function denies(fn: () => unknown, status: number, code: string): void {
   );
 }
 
+const ownerGroups: Array<() => Promise<void>> = [];
+
 const operationPermissions = [
   ["read", "action_approval:read"],
   ["request", "action_approval:request"],
@@ -663,8 +666,8 @@ const operationPermissions = [
   ["revoke", "action_approval:revoke"],
 ] as const satisfies readonly (readonly [ActionApprovalOperation, Permission])[];
 
-runGroup("AUTH-01", "Actual permission mappings and invalid operation denial", () => {
-  withOwner((context) => {
+ownerGroups.push(() => runAsyncGroup("AUTH-01", "Actual permission mappings and invalid operation denial", async () => {
+  await withOwner((context) => {
     const original = authorizationPolicy.assertPermission;
     const requested: Permission[] = [];
     // Observe delegation while executing the real permission check.
@@ -685,10 +688,10 @@ runGroup("AUTH-01", "Actual permission mappings and invalid operation denial", (
       denies(() => assertActionApprovalPermission(context, invalid as ActionApprovalOperation), 403, "PERMISSION_DENIED");
     }
   });
-});
+}));
 
-runGroup("AUTH-02", "Actual trusted contexts, scope and requester authorization", () => {
-  withOwner((context) => {
+ownerGroups.push(() => runAsyncGroup("AUTH-02", "Actual trusted contexts, scope and requester authorization", async () => {
+  await withOwner((context) => {
     for (const untrusted of [undefined, null, {}, Object.freeze(Object.create(null))]) {
       denies(() => assertActionApprovalPermission(untrusted as AuthorizationContext, "read"), 401, "OWNER_UNAUTHORIZED");
       denies(() => assertActionApprovalResourceAuthorization(
@@ -727,10 +730,10 @@ runGroup("AUTH-02", "Actual trusted contexts, scope and requester authorization"
     denies(() => assertActionApprovalPermission(context, "read"), 401, "OWNER_UNAUTHORIZED");
     denies(() => assertActionApprovalResourceAuthorization(context, "consume", approval), 401, "OWNER_UNAUTHORIZED");
   });
-});
+}));
 
-runGroup("AUTH-03", "Requester branches with simulated permission dependency", () => {
-  withOwner((context) => {
+ownerGroups.push(() => runAsyncGroup("AUTH-03", "Requester branches with simulated permission dependency", async () => {
+  await withOwner((context) => {
     const original = authorizationPolicy.assertPermission;
     const agent: ActorIdentity = {
       actorId: "agent-requester", actorType: "agent", roles: ["decision_contributor"], status: "active",
@@ -753,7 +756,7 @@ runGroup("AUTH-03", "Requester branches with simulated permission dependency", (
     }
     assert.equal(authorizationPolicy.assertPermission, original);
   });
-});
+}));
 
 function revocationFixture(
   status: ActionApprovalStatus = "approved",
@@ -801,9 +804,9 @@ async function runAsyncGroup(id: string, title: string, fn: () => Promise<void>)
   }
 }
 
-runGroup("REV-01", "Revoke uses the actual permission and resource policies", () => {
+ownerGroups.push(() => runAsyncGroup("REV-01", "Revoke uses the actual permission and resource policies", async () => {
   const approval = revocationFixture();
-  withOwner((context) => {
+  await withOwner((context) => {
     const other = { ...approval, requestedBy: "other-requester", requestedByType: "agent" } as const;
     assert.equal(assertActionApprovalResourceAuthorization(context, "revoke", other).actorId, approval.requestedBy);
     denies(() => assertActionApprovalResourceAuthorization(context, "revoke", {
@@ -817,7 +820,7 @@ runGroup("REV-01", "Revoke uses the actual permission and resource policies", ()
     denies(() => Reflect.apply(assertActionApprovalPermission, undefined, [context, "revoke"]),
       401, "OWNER_UNAUTHORIZED");
   }
-});
+}));
 
 type VerificationCleanup = () => void | Promise<void>;
 
@@ -924,7 +927,7 @@ async function verifyRevocationService(
 ): Promise<void> {
   await withVerificationCleanup(async cleanup => {
     const timestamp = new Date("2030-01-01T00:00:00Z");
-    const context = createOwnerContext();
+    const context = await createOwnerContext();
     cleanup.push(() => invalidateAuthorizationContext(context));
     const client = new mongoose.mongo.MongoClient("mongodb://127.0.0.1:27017");
     cleanup.push(() => client.close());
@@ -950,7 +953,8 @@ async function verifyRevocationService(
     restore(mock.method(mongoose, "startSession", async () => session));
     afterFirstHook?.(context, client, session);
     restore(mock.method(session, "endSession", async () => { ended++; }));
-    restore(mock.method(session, "withTransaction", async <T>(fn: (session: ClientSession) => Promise<T>) => {
+    restore(mock.method(session, "withTransaction", async <T>(fn: (session: ClientSession) => Promise<T>, options: unknown) => {
+        nodeAssert.deepEqual(options, { readPreference: "primary", writeConcern: { w: "majority" } });
         for (;;) {
           attempts++;
           staged = state;
@@ -1032,7 +1036,7 @@ async function verifyRevocationService(
 
       reset(revocationFixture("revoked"));
       await conflict(consume);
-      const reviewer = createOwnerContext("revocation-reviewer");
+      const reviewer = await createOwnerContext("revocation-reviewer");
       try {
         await conflict(() => actionApprovalService.approve(approval._id, reviewer));
       } finally {
@@ -1087,7 +1091,7 @@ async function verifyRevocationService(
       assert.deepEqual([state.status, events.length, ended], ["approved", 0, beforeFailure + 1]);
 
       // Invalidate the genuine context between attempts; no new authorization is issued.
-      const retryContext = createOwnerContext();
+      const retryContext = await createOwnerContext();
       try {
         reset();
         retry = () => invalidateAuthorizationContext(retryContext);
@@ -1168,6 +1172,7 @@ async function verifyPartialSetupCleanup(): Promise<void> {
 }
 
 async function finishVerification(): Promise<void> {
+  for (const group of ownerGroups) await group();
   await runAsyncGroup("REV-02", "Revocation models and intercepted repository predicates", verifyRevocationPersistence);
   await verifyRevocationService();
   await runAsyncGroup("REV-07", "Partial setup failure releases offline resources", verifyPartialSetupCleanup);
@@ -1177,7 +1182,7 @@ async function finishVerification(): Promise<void> {
   if (failedGroups > 0 || failedAssertions > 0) process.exitCode = 1;
 }
 
-void finishVerification().catch(error => {
+void withOfflineIdentitySecurity(finishVerification).catch(error => {
   console.error("Verification stopped:", error);
   process.exitCode = 1;
 });

@@ -1369,3 +1369,14 @@ implementation is authorized by this record.
 The [MB010-A verification record](../testing/06-ACTION-APPROVAL-REVOCATION-VERIFICATION.md)
 records the accepted evidence and remaining conditions. Earlier planning
 and checkpoint entries retain their historical dispositions.
+
+## Current Phase 01 disposition — MB010-B
+
+| Scope | Current disposition |
+| --- | --- |
+| MB010-B — Persistent Identity Revocation | Verified in the assigned worktree. Formal integration and closure pending. |
+| MB-010 and SEC-03 | Open. Emergency stop and broader integrated security enforcement remain outside the MB010-B verified scope. |
+
+The [MB010-B verification record](../testing/07-PERSISTENT-IDENTITY-REVOCATION-VERIFICATION.md)
+records the exact candidate, verification results and remaining governance
+items. The MB010-A section and earlier entries preserve their dispositions.

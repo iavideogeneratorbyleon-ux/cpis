@@ -22,7 +22,10 @@ type PersistProjectDecisionInput = CreateProjectDecisionInput & {
 };
 
 export const projectDecisionRepository = {
-  async create(data: PersistProjectDecisionInput) {
+  async create(data: PersistProjectDecisionInput, session: ClientSession) {
+    if (!session.inTransaction()) {
+      throw new Error("Decision creation requires an active transaction");
+    }
     if (
       typeof data.proposedBy !== "string" ||
       data.proposedBy.trim().length === 0
@@ -30,7 +33,7 @@ export const projectDecisionRepository = {
       throw new Error("Decision creation requires proposer attribution");
     }
 
-    return ProjectDecision.create({
+    const [decision] = await ProjectDecision.create([{
       project: data.project,
       module: data.module,
       title: data.title,
@@ -42,7 +45,8 @@ export const projectDecisionRepository = {
       proposedBy: data.proposedBy.trim(),
       tags: data.tags ?? [],
       status: "proposed",
-    });
+    }], { session });
+    return decision;
   },
 
   async findById(

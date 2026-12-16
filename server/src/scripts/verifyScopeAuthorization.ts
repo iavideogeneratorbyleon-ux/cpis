@@ -1,3 +1,4 @@
+import { withOfflineIdentitySecurity } from "./verifyIdentitySecurity.js";
 import assert from "node:assert/strict";
 
 import { AppError } from "../utils/appError.js";
@@ -121,11 +122,11 @@ function restoreEnvironment(name: string, value: string | undefined): void {
   }
 }
 
-function verifyTrustedScopeAssignment(): void {
+async function verifyTrustedScopeAssignment(): Promise<void> {
   console.log("\nSV-01: Trusted Scope Assignment");
 
-  const first = authenticateOwner(TEST_OWNER_KEY);
-  const second = authenticateOwner(TEST_OWNER_KEY);
+  const first = await authenticateOwner(TEST_OWNER_KEY);
+  const second = await authenticateOwner(TEST_OWNER_KEY);
 
   try {
     assert.equal(resolveTrustedIdentity(first)?.actorId, TEST_OWNER_ID);
@@ -507,7 +508,7 @@ function verifyScopedQueries(): void {
   pass("Global grant cannot override invalid grant");
 }
 
-function verifyInvalidContextsAndTampering(): void {
+async function verifyInvalidContextsAndTampering(): Promise<void> {
   console.log("\nSV-06: Invalid Contexts & Tampering");
 
   const invalidNames: unknown[] = [
@@ -594,15 +595,12 @@ function verifyInvalidContextsAndTampering(): void {
 
   pass("Wildcard resource attribute rejected");
 
-  expectAppError(
-    () => authenticateOwner(INVALID_OWNER_KEY),
-    401,
-    "OWNER_UNAUTHORIZED"
-  );
+  await assert.rejects(() => authenticateOwner(INVALID_OWNER_KEY), (error: unknown) =>
+      error instanceof AppError && error.statusCode === 401 && error.code === "OWNER_UNAUTHORIZED");
 
   pass("Invalid credential cannot issue context");
 
-  const context = authenticateOwner(TEST_OWNER_KEY);
+  const context = await authenticateOwner(TEST_OWNER_KEY);
 
   try {
     const copiedContext = {
@@ -705,7 +703,7 @@ async function verifyControlledServiceIntegration(): Promise<void> {
 
   const originalAssertScope = scopeAuthorizationPolicy.assertScope;
 
-  const context = authenticateOwner(TEST_OWNER_KEY);
+  const context = await authenticateOwner(TEST_OWNER_KEY);
 
   const testDecisionId = "000000000000000000000001";
 
@@ -778,7 +776,8 @@ async function verifyControlledServiceIntegration(): Promise<void> {
   const mockSession = {
     inTransaction: () => transactionActive,
 
-    withTransaction: async (operation: () => Promise<unknown>) => {
+    withTransaction: async (operation: () => Promise<unknown>, options: unknown) => {
+      assert.deepEqual(options, { readPreference: "primary", writeConcern: { w: "majority" } });
       calls.push("transaction");
 
       transactionActive = true;
@@ -827,6 +826,15 @@ async function verifyControlledServiceIntegration(): Promise<void> {
       }
     };
 
+    // Simulate the new creation transaction separately from approval observations.
+    mongoose.startSession = async () => ({
+      withTransaction: async (callback: () => Promise<unknown>, options: unknown) => {
+        assert.deepEqual(options, { readPreference: "primary", writeConcern: { w: "majority" } });
+        return callback();
+      },
+      endSession: async () => {},
+    } as ClientSession);
+
     // SVC-01: Authorized creation.
     projectDecisionRepository.create = async (data) => {
       calls.push("create");
@@ -842,6 +850,7 @@ async function verifyControlledServiceIntegration(): Promise<void> {
 
     await projectDecisionService.createDecision(testDecision, context);
 
+    mongoose.startSession = blockPersistence;
     assert.deepEqual(calls, ["create"]);
 
     pass("SVC-01: Authorized creation preserves identity and scope");
@@ -1123,7 +1132,8 @@ async function verifyControlledServiceIntegration(): Promise<void> {
     const retrySession = {
       inTransaction: () => transactionActive,
 
-      withTransaction: async (operation: () => Promise<unknown>) => {
+      withTransaction: async (operation: () => Promise<unknown>, options: unknown) => {
+        assert.deepEqual(options, { readPreference: "primary", writeConcern: { w: "majority" } });
         calls.push("transaction");
 
         transactionActive = true;
@@ -1309,11 +1319,11 @@ async function main(): Promise<void> {
     process.env.CPIS_OWNER_ID = TEST_OWNER_ID;
     process.env.CPIS_OWNER_API_KEY = TEST_OWNER_KEY;
 
-    verifyTrustedScopeAssignment();
+    await verifyTrustedScopeAssignment();
     verifyScopeMatrix();
     verifyMultipleScopeGrants();
     verifyScopedQueries();
-    verifyInvalidContextsAndTampering();
+    await verifyInvalidContextsAndTampering();
     await verifyControlledServiceIntegration();
 
     assert.equal(passed, EXPECTED_CHECKS);
@@ -1326,7 +1336,7 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error: unknown) => {
+withOfflineIdentitySecurity(main).catch((error: unknown) => {
   console.error("\nScope verification FAILED");
   console.error(error);
   process.exitCode = 1;

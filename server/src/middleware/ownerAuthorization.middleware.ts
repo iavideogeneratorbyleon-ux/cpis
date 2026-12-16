@@ -13,16 +13,20 @@ import {
   invalidateAuthorizationContext,
 } from "../governance/identityContext.js";
 
-export const ownerAuthorizationMiddleware = (
+export const ownerAuthorizationMiddleware = async (
   req: Request,
   res: Response,
   next: NextFunction
-): void => {
+): Promise<void> => {
   try {
-    const context = authenticateOwner(
+    const context = await authenticateOwner(
       req.get("x-cpis-owner-key")
     );
 
+    if (res.destroyed || res.writableFinished) {
+      invalidateAuthorizationContext(context);
+      return;
+    }
     const identity = resolveTrustedIdentity(context);
 
     if (!identity) {

@@ -1,3 +1,4 @@
+import { requirePersistentIdentity, writeIdentityFence } from "../governance/identityContext.js";
 import mongoose, { Types } from "mongoose";
 import type { ClientSession } from "mongoose";
 import { types } from "node:util";
@@ -171,7 +172,9 @@ async function findApproval(id: Types.ObjectId, grants: ScopeGrants, session?: C
 async function transact<T>(operation: (session: ClientSession) => Promise<T>): Promise<T> {
   const session = await mongoose.startSession();
   try {
-    return await session.withTransaction(() => operation(session));
+    return await session.withTransaction(() => operation(session), {
+      readPreference: "primary", writeConcern: { w: "majority" },
+    });
   } finally {
     await session.endSession();
   }
@@ -212,6 +215,7 @@ async function mutate(id: ApprovalId, mutation: Mutation, context: Authorization
 
   const result = await transact(async (session) => {
     const { grants } = authorize(context, operation);
+    await writeIdentityFence(context, session);
     const approval = await findApproval(approvalId, grants, session);
     const { actorId } = assertActionApprovalResourceAuthorization(context, operation, approval);
     if (consumption) verifyConsumption(approval, consumption);
@@ -295,6 +299,7 @@ export const actionApprovalService = {
       if (current.actorId !== data.requestedBy || current.actorType !== data.requestedByType) {
         throw new AppError("Permission denied", 403, "PERMISSION_DENIED");
       }
+      await writeIdentityFence(context, session);
       const approval = await actionApprovalRepository.create(data, session);
       await appendEvent(approval, "action_approval_requested", null, current.actorId, approval.createdAt, session);
       return approval;
@@ -303,6 +308,7 @@ export const actionApprovalService = {
 
   async getById(id: ApprovalId, context: AuthorizationContext): Promise<ActionApprovalData> {
     const { grants } = authorize(context, "read");
+    await requirePersistentIdentity(context);
     const approval = await findApproval(objectId(id), grants);
     assertActionApprovalResourceAuthorization(context, "read", approval);
     return approval;

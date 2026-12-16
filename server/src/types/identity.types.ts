@@ -26,6 +26,8 @@ export const PERMISSIONS = [
   "action_approval:cancel",
   "action_approval:consume",
   "action_approval:revoke",
+  "identity_security:read",
+  "identity_security:revoke",
 ] as const;
 
 export type Permission =

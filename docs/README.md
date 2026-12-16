@@ -1541,3 +1541,11 @@ additional execution authority.
 MB010-A is verified in the assigned development worktree and remains
 pending formal integration and closure. See the [verification record
 and evidence inventory](testing/06-ACTION-APPROVAL-REVOCATION-VERIFICATION.md).
+
+## MB010-B — Persistent Identity Revocation
+
+CPIS verified the persistent identity lifecycle, protected operation
+enforcement, restart, exact cleanup and shutdown on the dedicated test
+deployment. The [verification record and evidence inventory](testing/07-PERSISTENT-IDENTITY-REVOCATION-VERIFICATION.md)
+pin the reviewed candidate. Formal integration and closure remain pending.
+General HOLD remains active.

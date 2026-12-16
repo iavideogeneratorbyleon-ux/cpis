@@ -1,3 +1,4 @@
+import { withOfflineIdentitySecurity } from "./verifyIdentitySecurity.js";
 import assert from "node:assert/strict";
 
 import mongoose from "mongoose";
@@ -73,8 +74,8 @@ function restoreEnvironment(name: string, value: string | undefined): void {
   }
 }
 
-function verifyHttpContextLifecycle(): void {
-  function invokeMiddleware(credential: string | undefined) {
+async function verifyHttpContextLifecycle(): Promise<void> {
+  async function invokeMiddleware(credential: string | undefined) {
     const emitter = new EventEmitter();
 
     const locals: Record<string, unknown> = {};
@@ -97,7 +98,7 @@ function verifyHttpContextLifecycle(): void {
       nextCalls.push(error);
     };
 
-    ownerAuthorizationMiddleware(request, response, next);
+    await ownerAuthorizationMiddleware(request, response, next);
 
     return {
       emitter,
@@ -106,12 +107,12 @@ function verifyHttpContextLifecycle(): void {
     };
   }
 
-  const requests: ReturnType<typeof invokeMiddleware>[] = [];
+  const requests: Awaited<ReturnType<typeof invokeMiddleware>>[] = [];
 
   try {
     console.log("\nDET-09: HTTP Context Initialization");
 
-    const finished = invokeMiddleware(TEST_OWNER_KEY);
+    const finished = await invokeMiddleware(TEST_OWNER_KEY);
     requests.push(finished);
 
     assert.deepEqual(finished.nextCalls, [undefined]);
@@ -136,7 +137,7 @@ function verifyHttpContextLifecycle(): void {
 
     pass("Trusted identity and context available to controller");
 
-    const closed = invokeMiddleware(TEST_OWNER_KEY);
+    const closed = await invokeMiddleware(TEST_OWNER_KEY);
     requests.push(closed);
 
     assert.deepEqual(closed.nextCalls, [undefined]);
@@ -233,7 +234,7 @@ function verifyHttpContextLifecycle(): void {
     ];
 
     for (const [label, credential] of invalidCredentials) {
-      const rejected = invokeMiddleware(credential);
+      const rejected = await invokeMiddleware(credential);
       requests.push(rejected);
 
       assert.equal(rejected.nextCalls.length, 1);
@@ -407,66 +408,45 @@ async function verifyIdentityAuthorization(): Promise<void> {
 
     console.log("\nDET-01: Owner Authentication");
 
-    const context = authenticateOwner(TEST_OWNER_KEY);
+    const context = await authenticateOwner(TEST_OWNER_KEY);
     contexts.push(context);
 
     assert.ok(context);
     pass("Valid owner credential accepted");
 
-    expectAppError(
-      () => authenticateOwner(undefined),
-      401,
-      "OWNER_UNAUTHORIZED"
-    );
+    await assert.rejects(() => authenticateOwner(undefined), (error: unknown) =>
+      error instanceof AppError && error.statusCode === 401 && error.code === "OWNER_UNAUTHORIZED");
     pass("Missing credential rejected");
 
-    expectAppError(
-      () => authenticateOwner(INVALID_OWNER_KEY),
-      401,
-      "OWNER_UNAUTHORIZED"
-    );
+    await assert.rejects(() => authenticateOwner(INVALID_OWNER_KEY), (error: unknown) =>
+      error instanceof AppError && error.statusCode === 401 && error.code === "OWNER_UNAUTHORIZED");
     pass("Incorrect credential rejected");
 
-    expectAppError(
-      () => authenticateOwner("invalid-format"),
-      401,
-      "OWNER_UNAUTHORIZED"
-    );
+    await assert.rejects(() => authenticateOwner("invalid-format"), (error: unknown) =>
+      error instanceof AppError && error.statusCode === 401 && error.code === "OWNER_UNAUTHORIZED");
     pass("Malformed credential rejected");
 
-    expectAppError(
-      () => authenticateOwner(TEST_OWNER_KEY.toUpperCase()),
-      401,
-      "OWNER_UNAUTHORIZED"
-    );
+    await assert.rejects(() => authenticateOwner(TEST_OWNER_KEY.toUpperCase()), (error: unknown) =>
+      error instanceof AppError && error.statusCode === 401 && error.code === "OWNER_UNAUTHORIZED");
     pass("Uppercase credential rejected");
 
     delete process.env.CPIS_OWNER_API_KEY;
 
-    expectAppError(
-      () => authenticateOwner(TEST_OWNER_KEY),
-      503,
-      "OWNER_AUTH_NOT_CONFIGURED"
-    );
+    await assert.rejects(() => authenticateOwner(TEST_OWNER_KEY), (error: unknown) =>
+      error instanceof AppError && error.statusCode === 503 && error.code === "OWNER_AUTH_NOT_CONFIGURED");
     pass("Missing server credential rejected");
 
     process.env.CPIS_OWNER_API_KEY = "invalid";
 
-    expectAppError(
-      () => authenticateOwner(TEST_OWNER_KEY),
-      503,
-      "OWNER_AUTH_NOT_CONFIGURED"
-    );
+    await assert.rejects(() => authenticateOwner(TEST_OWNER_KEY), (error: unknown) =>
+      error instanceof AppError && error.statusCode === 503 && error.code === "OWNER_AUTH_NOT_CONFIGURED");
     pass("Malformed server credential rejected");
 
     process.env.CPIS_OWNER_API_KEY = TEST_OWNER_KEY;
     process.env.CPIS_OWNER_ID = " ";
 
-    expectAppError(
-      () => authenticateOwner(TEST_OWNER_KEY),
-      503,
-      "OWNER_AUTH_NOT_CONFIGURED"
-    );
+    await assert.rejects(() => authenticateOwner(TEST_OWNER_KEY), (error: unknown) =>
+      error instanceof AppError && error.statusCode === 503 && error.code === "OWNER_AUTH_NOT_CONFIGURED");
     pass("Invalid owner identity configuration rejected");
 
     process.env.CPIS_OWNER_ID = TEST_OWNER_ID;
@@ -648,7 +628,7 @@ async function verifyIdentityAuthorization(): Promise<void> {
 
     console.log("\nDET-06: Context Lifecycle");
 
-    const secondContext = authenticateOwner(TEST_OWNER_KEY);
+    const secondContext = await authenticateOwner(TEST_OWNER_KEY);
 
     contexts.push(secondContext);
 
@@ -681,7 +661,7 @@ async function verifyIdentityAuthorization(): Promise<void> {
 
     assert.equal(passed, 57);
 
-    verifyHttpContextLifecycle();
+    await verifyHttpContextLifecycle();
 
     assert.equal(passed, EXPECTED_CHECKS);
 
@@ -698,7 +678,7 @@ async function verifyIdentityAuthorization(): Promise<void> {
   }
 }
 
-verifyIdentityAuthorization().catch(() => {
+withOfflineIdentitySecurity(verifyIdentityAuthorization).catch(() => {
   console.error("\nIdentity authorization verification: FAILED");
 
   console.error(`Completed checks: ${passed}/${EXPECTED_CHECKS}`);

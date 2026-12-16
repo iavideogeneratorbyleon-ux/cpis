@@ -1,4 +1,7 @@
 
+import type { ClientSession } from "mongoose";
+import { identitySecurityRepository } from "../repositories/identitySecurity.repository.js";
+import { assertIdentityKey, assertSecurityState, securityDenied } from "./identitySecurity.policy.js";
 import { timingSafeEqual } from "node:crypto";
 
 import { AppError } from "../utils/appError.js";
@@ -22,6 +25,8 @@ const trustedScopeAssignments = new WeakMap<
   ScopeGrants
 >();
 
+const issuedGenerations = new WeakMap<AuthorizationContext, number>();
+
 const OWNER_SCOPE_GRANTS: ScopeGrants =
   Object.freeze([
     Object.freeze({
@@ -29,9 +34,9 @@ const OWNER_SCOPE_GRANTS: ScopeGrants =
     }),
   ]);
 
-export function authenticateOwner(
+export async function authenticateOwner(
   providedKey: unknown
-): AuthorizationContext {
+): Promise<AuthorizationContext> {
   const expectedKey =
     process.env.CPIS_OWNER_API_KEY;
 
@@ -94,6 +99,13 @@ export function authenticateOwner(
       status: "active",
     });
 
+  const key = { actorId: identity.actorId, actorType: identity.actorType };
+  assertIdentityKey(key);
+  const state = await identitySecurityRepository.find(key);
+  assertSecurityState(state, key);
+  if (state.status !== "active" || state.generation >= Number.MAX_SAFE_INTEGER ||
+      state.fenceVersion >= Number.MAX_SAFE_INTEGER) throw securityDenied();
+
   const context = Object.freeze(
     Object.create(null)
   ) as AuthorizationContext;
@@ -108,6 +120,7 @@ export function authenticateOwner(
     OWNER_SCOPE_GRANTS
   );
 
+  issuedGenerations.set(context, state.generation);
   return context;
 }
 
@@ -154,7 +167,27 @@ export function resolveTrustedScopeGrants(
 export function invalidateAuthorizationContext(
   context: AuthorizationContext
 ): void {
+  issuedGenerations.delete(context);
   trustedContexts.delete(context);
 
   trustedScopeAssignments.delete(context);
+}
+
+export async function requirePersistentIdentity(context: AuthorizationContext, session?: ClientSession) {
+  const identity = resolveTrustedIdentity(context);
+  const generation = issuedGenerations.get(context);
+  if (!identity || generation === undefined) throw securityDenied();
+  const key = { actorType: identity.actorType, actorId: identity.actorId };
+  const state = await identitySecurityRepository.find(key, session);
+  assertSecurityState(state, key);
+  if (issuedGenerations.get(context) !== generation || state.status !== "active" ||
+      state.generation !== generation || state.generation >= Number.MAX_SAFE_INTEGER ||
+      state.fenceVersion >= Number.MAX_SAFE_INTEGER) throw securityDenied();
+  return state;
+}
+
+export async function writeIdentityFence(context: AuthorizationContext, session: ClientSession) {
+  const state = await requirePersistentIdentity(context, session);
+  const updated = await identitySecurityRepository.update(state, session);
+  if (!updated || issuedGenerations.get(context) !== state.generation) throw securityDenied();
 }

@@ -1,3 +1,4 @@
+import { requirePersistentIdentity, writeIdentityFence } from "../governance/identityContext.js";
 
 import mongoose, { isValidObjectId } from "mongoose";
 
@@ -90,11 +91,12 @@ export const projectDecisionService = {
 
     const source = validateRequiredString(data.source, "source");
 
-    if (!DECISION_CATEGORIES.includes(data.category)) {
+    const { category, impact } = data;
+    if (!DECISION_CATEGORIES.includes(category)) {
       throw new AppError("Invalid decision category", 400, "INVALID_CATEGORY");
     }
 
-    if (!IMPACT_LEVELS.includes(data.impact)) {
+    if (!IMPACT_LEVELS.includes(impact)) {
       throw new AppError("Invalid impact level", 400, "INVALID_IMPACT");
     }
 
@@ -114,18 +116,29 @@ export const projectDecisionService = {
       ...new Set((data.tags ?? []).map((tag) => tag.trim()).filter(Boolean)),
     ];
 
-    return projectDecisionRepository.create({
+    const decision = {
       project,
       module,
       title,
       description,
       rationale,
-      category: data.category,
-      impact: data.impact,
+      category,
+      impact,
       source,
       proposedBy: identity.actorId,
       tags,
-    });
+    };
+    const session = await mongoose.startSession();
+    try {
+      return await session.withTransaction(async () => {
+        authorizationPolicy.assertPermission(context, "decision:create");
+        scopeAuthorizationPolicy.assertScope(context, decision);
+        await writeIdentityFence(context, session);
+        return projectDecisionRepository.create(decision, session);
+      }, { readPreference: "primary", writeConcern: { w: "majority" } });
+    } finally {
+      await session.endSession();
+    }
   },
 
   async getDecisionById(id: string, context: AuthorizationContext) {
@@ -134,6 +147,7 @@ export const projectDecisionService = {
     const grants =
       scopeAuthorizationPolicy.requireGrants(context);
 
+    await requirePersistentIdentity(context);
     return findDecisionById(id, grants);
   },
 
@@ -157,6 +171,7 @@ export const projectDecisionService = {
         const grants =
           scopeAuthorizationPolicy.requireGrants(context);
 
+        await writeIdentityFence(context, session);
         const approver = identity.actorId;
 
         const decision = await findDecisionById(
@@ -203,7 +218,7 @@ export const projectDecisionService = {
         );
 
         return approvedDecision;
-      });
+      }, { readPreference: "primary", writeConcern: { w: "majority" } });
     } finally {
       await session.endSession();
     }
@@ -219,6 +234,7 @@ export const projectDecisionService = {
     const grants =
       scopeAuthorizationPolicy.requireGrants(context);
 
+    await requirePersistentIdentity(context);
     return projectDecisionRepository.findAll(
       grants,
       filters,

@@ -37,7 +37,8 @@ function pass(message: string) {
 async function verifyGovernanceRollback() {
   const originalCreate = governanceEventRepository.create;
 
-  const context = authenticateOwner(process.env.CPIS_OWNER_API_KEY);
+  await connectDatabase();
+  const context = await authenticateOwner(process.env.CPIS_OWNER_API_KEY);
 
   try {
     const identity = resolveTrustedIdentity(context);
@@ -49,8 +50,6 @@ async function verifyGovernanceRollback() {
     const ownerId = identity.actorId;
 
     passIdentity("Trusted owner identity authenticated");
-
-    await connectDatabase();
 
     assert.equal(mongoose.connection.name, "cpis", "Unexpected database");
     const decision = await projectDecisionService.createDecision(
