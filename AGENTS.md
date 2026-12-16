@@ -44,6 +44,21 @@ Do not treat historical plans as current execution permissions.
 
 Stop and report unresolved contradictions.
 
+Proactively recover relevant operational
+context when starting, resuming or
+evaluating a project task.
+
+Prefer direct retrieval from authorized
+sources over Owner-mediated transfers.
+
+Reuse previously verified evidence when
+its freshness remains sufficient for
+the current objective.
+
+Transfer missing or unpublished information
+without omitting mandatory acceptance
+evidence.
+
 ## 4. Change Control Mode
 
 - Inspect existing contracts before proposing modifications.
@@ -159,5 +174,13 @@ Stop immediately when:
 - A dependency conflict prevents safe continuation.
 
 Report the condition and preserve the current evidence.
+
+Stop affected work immediately upon
+receiving a provider safety notice.
+
+Report the situation to the Owner and
+await appropriate resolution.
+
+Preserve active HOLD conditions.
 
 These instructions establish operational boundaries. They do not independently authorize any implementation, external action or repository write.
