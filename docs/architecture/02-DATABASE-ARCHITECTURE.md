@@ -292,3 +292,98 @@ SIGTERM to the verified dedicated process. A restart changes the process
 pin and requires authorized re-enrollment. Old manifests require
 separate reconciliation before reuse. See the
 [verification record](../testing/05-ACTION-APPROVAL-VERIFICATION.md).
+
+## Structured Project Memory (Phase 02)
+
+### Approved basis and initial scope
+
+Architectural Vision 2.0, section 04, subsections 2–3 define memory scopes and
+types, 4–6 define lifecycle, authority, and the conceptual record, 7 defines
+retrieval, and 9–10 define persistence and the structured-first strategy.
+[Memory Architecture](05-ARCHITECTURAL-VISION-2.0.md#04-memory-architecture)
+
+The initial implementation covers Knowledge and Experience for Cempai.ai
+project continuity. It requires exact project and module identifiers under the
+existing ResourceScope rules. The broader architecture retains its approved
+memory scopes.
+
+### Record contracts
+
+- Shared fields include revision ID, type, project, module, stable key, positive
+  integer version, title, status, source, and creation time. The tuple
+  (project, module, type, key) identifies the record across revisions. Tags,
+  Decision IDs, the prior revision ID, and `validUntil` are optional. Source
+  includes a kind, stable reference, and revision or evidence digest where
+  available. Record observation time where relevant. Record the authenticated
+  contributor and, on validation, the authorized validator, validation time,
+  and evidence references.
+  Project, module, type, and key remain immutable across revisions.
+  Versions increase monotonically within each record identity.
+- Knowledge contains one evidence-backed statement and its conditions of
+  applicability. AI observations and proposals may enter as pending. An
+  authorized validator must review their evidence before they can be presented
+  as verified facts.
+- Experience contains context, observation, diagnosis confidence, outcome or
+  attempted resolution, and a reusable lesson. Retain unresolved causes and
+  uncertain outcomes explicitly. Validation can confirm what was observed
+  while leaving its cause or outcome unresolved.
+- Reference existing ProjectDecision records by ID and resolve them through the
+  scoped Decision service. The Decision record remains authoritative for content
+  and approval. Only a readable, applicable, currently approved Decision
+  governs the returned context. Documentary citations retain their source
+  identity.
+
+### Lifecycle and retrieval
+
+Use pending, active, superseded, archived, rejected, and expired. Authorized
+validation moves pending to active or rejected. Content changes create a
+revision. Replace the expected active revision and record its audit event
+atomically, retaining prior versions and allowing at most one active revision
+per key. Preserve unresolved conflicts and their provenance. Withhold disputed
+conclusions from verified facts until an authorized decision resolves the
+conflict.
+
+An active revision may transition to superseded, archived, or expired.
+
+Use indexed deterministic queries with exact project and module, applicable
+permissions, and optional key, type, and tag filters. Return bounded results
+ordered by type ascending, key ascending, version descending, then ID ascending.
+The default view includes only validated, active, unexpired records. Historical
+retrieval is explicit. Label historical observations with their observation
+time and verification scope. A past successful check is historical evidence.
+Claims about current system state require current evidence. Resolve linked
+records under their own access rules.
+
+### Cempai.ai continuity example
+
+Before planning a CPIS storage change on shared infrastructure, retrieve:
+
+- Historical evidence. CPIS-CHG-003 recorded successful fresh connections to
+  CPIS and Cempai.ai on December 8, 2026. The evidence covers connectivity at
+  that time. [Security verification](../testing/02-SECURITY-VERIFICATION.md)
+- Experience E-007. Assess the impact of shared infrastructure changes across
+  affected applications. Verification covered database connectivity.
+  [Project experiences](../memory/02-PROJECT-EXPERIENCES.md)
+- Approved Decision D-011. Collection and index management requires explicit
+  control. Cite the documentary decision until a persisted Decision reference
+  is verified. [Project decisions](../memory/01-PROJECT-DECISIONS.md)
+
+### Dependencies and minimum acceptance
+
+Checkpoint 010 records MB010-A and MB010-B closed and MB-010 and SEC-03 open.
+Preserve the Phase 01 gate. Operational memory requires accepted persistent
+identity, scope, revocation, and Emergency Stop controls where applicable.
+[Checkpoint 010](../checkpoints/010-2026-12-16.md)
+
+- MB-011. CPIS approves the contracts and reviews a Cempai.ai continuity
+  example covering a fact, a lesson, and a Decision reference.
+- MB-012. Verify trusted provenance, cross-scope denial, retained revisions,
+  and rejection of a concurrent or stale replacement.
+- MB-013. Persist and read an authorized Knowledge record and an authorized
+  Experience record. Verify that unvalidated AI observations remain pending,
+  uncertainty survives storage, and Decision content is referenced by ID.
+- MB-014. Verify stable, bounded retrieval for the same inputs and state.
+  Check authorization, expiry, history labeling, Decision eligibility, and
+  exclusion of disputed conclusions from verified facts.
+- MB-015. After an authorized isolated restart, verify the same records,
+  provenance, version history, Decision references, and access denials.
