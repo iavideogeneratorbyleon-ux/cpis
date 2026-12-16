@@ -1325,7 +1325,7 @@ for the current disposition and the
 for the exact baseline and limitations. Earlier planning tables retain
 their recorded dispositions.
 
-## Current operational disposition - Checkpoint 009
+## Historical operational disposition - Checkpoint 009
 
 Date: 2026-12-13.
 
@@ -1359,7 +1359,7 @@ package, not an authorized implementation task.
 No additional Git operation or functional
 implementation is authorized by this record.
 
-## Current Phase 01 disposition — MB010-A
+## Historical Phase 01 disposition — MB010-A
 
 | Scope | Current disposition |
 | --- | --- |
@@ -1370,7 +1370,7 @@ The [MB010-A verification record](../testing/06-ACTION-APPROVAL-REVOCATION-VERIF
 records the accepted evidence and remaining conditions. Earlier planning
 and checkpoint entries retain their historical dispositions.
 
-## Current Phase 01 disposition — MB010-B
+## Historical Phase 01 disposition — MB010-B
 
 | Scope | Current disposition |
 | --- | --- |
@@ -1380,3 +1380,9 @@ and checkpoint entries retain their historical dispositions.
 The [MB010-B verification record](../testing/07-PERSISTENT-IDENTITY-REVOCATION-VERIFICATION.md)
 records the exact candidate, verification results and remaining governance
 items. The MB010-A section and earlier entries preserve their dispositions.
+
+## Current operational disposition - Checkpoint 010
+
+[Operational Checkpoint 010](../checkpoints/010-2026-12-16.md) records the
+closure of MB010-A and MB010-B within their accepted scopes. MB-010 and
+SEC-03 remain open. MB010-C is next, subject to separate authorization.

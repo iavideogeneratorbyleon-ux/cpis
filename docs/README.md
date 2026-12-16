@@ -1509,7 +1509,7 @@ remain outside the verified scope. Original recovery artifacts and the
 review diff still depend on temporary storage. Closure does not accept
 unrelated risks or grant publication authority.
 
-## Current operational checkpoint - 009
+## Historical operational checkpoint - 009
 
 Date: 2026-12-13.
 
@@ -1549,3 +1549,10 @@ enforcement, restart, exact cleanup and shutdown on the dedicated test
 deployment. The [verification record and evidence inventory](testing/07-PERSISTENT-IDENTITY-REVOCATION-VERIFICATION.md)
 pin the reviewed candidate. Formal integration and closure remain pending.
 General HOLD remains active.
+
+## Current operational checkpoint - 010
+
+See [Operational Checkpoint 010](checkpoints/010-2026-12-16.md) for the
+accepted MB010-A and MB010-B closures, the local and published baselines,
+and the current General HOLD. The MB010-A and MB010-B verification
+sections above describe the earlier review baselines.
